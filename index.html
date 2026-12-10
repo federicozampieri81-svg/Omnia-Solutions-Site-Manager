@@ -364,6 +364,7 @@ textarea.br-in{resize:vertical;min-height:44px}
   <div class="card">
     <div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="g-cantiere" list="dl-cantieri" placeholder="Nome / indirizzo"></div>
     <div class="form-row"><div class="form-lbl">Data</div><input class="form-inp" id="g-data" type="date"></div>
+    <div class="form-row"><div class="form-lbl">Presenza</div><select class="form-sel" id="g-pres"><option value="PRESENTE">Presente in cantiere</option><option value="ASSENTE">Assente (report da remoto)</option></select></div>
     <div class="form-row"><div class="form-lbl">Meteo</div><select class="form-sel" id="g-meteo"><option>Sereno</option><option>Parzialmente nuvoloso</option><option>Pioggia</option><option>Temporale</option><option>Nebbia</option><option>Neve / gelo</option><option>Vento forte</option></select></div>
     <div class="form-row"><div class="form-lbl">Temperatura</div><input class="form-inp" id="g-temp" type="number" placeholder="°C"></div>
     <div class="form-row" style="align-items:flex-start;padding-top:14px"><div class="form-lbl" style="padding-top:2px">Lavorazioni</div><textarea class="form-ta" id="g-lavorazioni" placeholder="Cosa viene eseguito oggi..."></textarea></div>
@@ -1188,7 +1189,7 @@ function saveState(){
         if(vid)s[cad]['pill-'+vid]=[...p.classList].find(c=>c.startsWith('p-'));
       });
     });
-    ['g-cantiere','g-data','g-meteo','g-temp','g-lavorazioni','s-cantiere','s-dal','s-sal',
+    ['g-cantiere','g-data','g-pres','g-meteo','g-temp','g-lavorazioni','s-cantiere','s-dal','s-sal',
      'q-cantiere','q-periodo','m-cantiere','m-mese','m-avanzamento','m-budget'].forEach(id=>{
       const el=document.getElementById(id);if(el)s['m-'+id]=el.value;
     });
@@ -1201,7 +1202,7 @@ function loadState(){
   try{
     const raw=sessionStorage.getItem('smcl');if(!raw)return;
     const s=JSON.parse(raw);
-    ['g-cantiere','g-data','g-meteo','g-temp','g-lavorazioni','s-cantiere','s-dal','s-sal',
+    ['g-cantiere','g-data','g-pres','g-meteo','g-temp','g-lavorazioni','s-cantiere','s-dal','s-sal',
      'q-cantiere','q-periodo','m-cantiere','m-mese','m-avanzamento','m-budget'].forEach(id=>{
       const el=document.getElementById(id);if(el&&s['m-'+id]!==undefined)el.value=s['m-'+id];
     });
@@ -1521,7 +1522,7 @@ function genReport(){
     chkAuto();
     const data=gv('g-data'),meteo=gv('g-meteo'),temp=gv('g-temp'),lav=gv('g-lavorazioni');
     const{total,done}=getCnt('giornaliera');
-    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
+    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza del site manager',gv('g-pres')==='ASSENTE'?'Assente (report da remoto)':'Presente in cantiere'],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
     if(lav)meta.push(['Lavorazioni',lav]);
     sections=CHECKLISTS.giornaliera.filter(s=>!s.tipo).map(sec=>({
       title:sec.titolo,score:null,
@@ -1566,7 +1567,7 @@ function genReport(){
     actions:null,
     photos:photos[cadKey]||[],
     footnote,
-    filenamePrefix:`${repFileDate()}_${tm[currentRepType]}_${cant.replace(/[^a-zA-Z0-9À-ÿ]/g,'-').replace(/-+/g,'-').slice(0,30)}${revSuf}`,
+    filenamePrefix:`${repFileDate()}_${tm[currentRepType]}${currentRepType==='giornaliero'?'_'+(gv('g-pres')==='ASSENTE'?'ASSENTE':'PRESENTE'):''}_${cant.replace(/[^a-zA-Z0-9À-ÿ]/g,'-').replace(/-+/g,'-').slice(0,30)}${revSuf}`,
     embed:embedObj
   });
 }
