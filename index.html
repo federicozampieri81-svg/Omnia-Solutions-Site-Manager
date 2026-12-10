@@ -375,6 +375,13 @@ textarea.br-in{resize:vertical;min-height:44px}
     <div class="photo-count" id="photos-giornaliera-count">0 foto</div>
   </div>
   <input type="file" id="file-giornaliera" accept="image/*" capture="environment" multiple onchange="addPhotos('giornaliera',this)">
+  <div class="sec-lbl">Allegati PDF (schizzi)</div>
+  <div class="card" id="att-card">
+    <div id="att-list" style="font-size:14px"></div>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="document.getElementById('file-att').click()">+ Aggiungi PDF</button>
+    <div style="font-size:12px;color:var(--label2);margin-top:6px">I PDF vengono aggiunti in coda al report giornaliero quando lo generi. Restano finché non chiudi l'app o azzeri la giornata.</div>
+  </div>
+  <input type="file" id="file-att" accept="application/pdf,.pdf" multiple style="display:none" onchange="attAdd(this)">
   <div class="sec-lbl">Check-list</div>
   <div id="sections-giornaliera"></div>
   <div class="btn-row">
@@ -1167,6 +1174,7 @@ function resetCL(cad){
   const nPh=(photos[cad]||[]).length;
   if(!confirm(cad==='giornaliera'?'Azzerare la giornata? Verranno cancellati check-list, note, lavorazioni, temperatura'+(nPh?(nPh===1?' e la foto caricata':' e le '+nPh+' foto caricate'):'')+'. Cantiere, data e meteo restano.':'Azzerare questa check-list'+(nPh?(nPh===1?' e eliminare la foto caricata':' e eliminare le '+nPh+' foto caricate'):'')+'?'))return;
   photos[cad]=[];renderPhotos(cad);savePhotos();
+  if(cad==='giornaliera'){attPdf=[];attRender();}
   if(cad==='giornaliera')['g-lavorazioni','g-temp'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const cont=document.getElementById('sections-'+cad);
   cont.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
@@ -1525,6 +1533,7 @@ function genReport(){
     const{total,done}=getCnt('giornaliera');
     meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza del site manager',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
     if(lav)meta.push(['Lavorazioni',lav]);
+    if(attPdf.length)meta.push(['Allegati PDF',attPdf.map((x,i)=>(i+1)+') '+x.name+' ('+x.pages+' pag.)').join(' - ')]);
     sections=CHECKLISTS.giornaliera.filter(s=>!s.tipo).map(sec=>({
       title:sec.titolo,score:null,
       items:sec.voci.map(v=>({label:v.testo+(v.sub?' — '+v.sub:''),value:getStatoPill(v.id)||'—',note:getNoteV(v.id)})).filter(it=>it.value!=='—'||it.note)
@@ -1567,6 +1576,7 @@ function genReport(){
     sections,
     actions:null,
     photos:photos[cadKey]||[],
+    attach:currentRepType==='giornaliero'?attPdf:null,
     footnote,
     filenamePrefix:`${repFileDate()}_${tm[currentRepType]}${currentRepType==='giornaliero'?'_'+repPresenza().v:''}_${cant.replace(/[^a-zA-Z0-9À-ÿ]/g,'-').replace(/-+/g,'-').slice(0,30)}${revSuf}`,
     embed:embedObj
@@ -1627,7 +1637,41 @@ function pdfSafe(s){
     .replace(/[^\n -~¡-ÿ€‘’“”•–—…]/g,'');
 }
 
-function buildPdfReport({title,subtitle,meta,sections,actions,photos,filenamePrefix,footnote,target:tgt,previewNote,onBlob,embed}){
+// Allegati PDF del giornaliero (schizzi): uniti in coda al report con pdf-lib (file locale, caricato solo quando serve)
+let attPdf=[],attLibP=null;
+function attLib(){
+  if(window.PDFLib)return Promise.resolve(window.PDFLib);
+  if(!attLibP)attLibP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='pdf-lib.min.js';sc.onload=()=>ok(window.PDFLib);sc.onerror=()=>{attLibP=null;ko(new Error('Libreria PDF non caricata'));};document.head.appendChild(sc);});
+  return attLibP;
+}
+async function attAdd(inp){
+  const files=[...inp.files];inp.value='';
+  if(!files.length)return;
+  let L;try{L=await attLib();}catch(e){toast('Impossibile caricare lo strumento PDF (serve connessione la prima volta)');return;}
+  let n=0;
+  for(const f of files){
+    if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){toast(f.name+': non è un PDF');continue;}
+    if(f.size>15*1024*1024){toast(f.name+': troppo grande (max 15 MB)');continue;}
+    if(attPdf.reduce((a,x)=>a+x.size,0)+f.size>30*1024*1024){toast('Totale allegati oltre 30 MB');break;}
+    try{
+      const bytes=new Uint8Array(await f.arrayBuffer()),d=await L.PDFDocument.load(bytes);
+      attPdf.push({id:'at'+Date.now()+n++,name:f.name,size:f.size,pages:d.getPageCount(),bytes});
+    }catch(e){toast(f.name+': PDF non leggibile o protetto da password');}
+  }
+  attRender();
+}
+function attDel(id){attPdf=attPdf.filter(x=>x.id!==id);attRender();}
+function attRender(){
+  const el=document.getElementById('att-list');if(!el)return;
+  el.innerHTML=attPdf.length?attPdf.map(x=>`<div class="br-it" style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.name)}</b><div style="font-size:12px;color:var(--label2)">${x.pages} ${x.pages===1?'pagina':'pagine'} · ${(x.size/1048576).toFixed(1)} MB</div></div><button class="br-x" onclick="attDel('${x.id}')">Rimuovi</button></div>`).join(''):'<div style="color:var(--label2)">Nessun allegato</div>';
+}
+attRender();
+async function attMerge(blob){
+  const L=await attLib(),base=await L.PDFDocument.load(await blob.arrayBuffer());
+  for(const a of attPdf){const src=await L.PDFDocument.load(a.bytes),pgs=await base.copyPages(src,src.getPageIndices());pgs.forEach(p=>base.addPage(p));}
+  return new Blob([await base.save()],{type:'application/pdf'});
+}
+function buildPdfReport({title,subtitle,meta,sections,actions,photos,filenamePrefix,footnote,target:tgt,previewNote,onBlob,embed,attach}){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});pdfBrand(doc);
   if(embed){try{doc.setProperties({title:title+' - '+(subtitle||''),subject:'Omnia Solution - Site Manager',keywords:'OSM1:'+btoa(unescape(encodeURIComponent(JSON.stringify(embed))))});}catch(e){}}
@@ -1831,16 +1875,19 @@ function buildPdfReport({title,subtitle,meta,sections,actions,photos,filenamePre
     doc.text(`Pag. ${i}/${pageCount}`,PW-MX,PH-9.5,{align:'right'});
   }
 
-  const blob=doc.output('blob');
+  const blob0=doc.output('blob');
   const filename=filenamePrefix.replace(/[^a-zA-Z0-9À-ÿ_-]/g,'-').replace(/-+/g,'-')+'.pdf';
-
-  // Preview inline
-  const url=URL.createObjectURL(blob);
-  const target = tgt||(document.getElementById('sp-report') && currentPaneIsSopralluogo() ? 'sp-report' : 'rep-out');
-  showPdfPreview(target,url,filename,previewNote);
-  if(onBlob)onBlob(blob,filename);
-
-  uploadPdfToDrive(blob,filename);
+  const finish=(blob,note)=>{
+    const url=URL.createObjectURL(blob);
+    const target = tgt||(document.getElementById('sp-report') && currentPaneIsSopralluogo() ? 'sp-report' : 'rep-out');
+    showPdfPreview(target,url,filename,note||previewNote);
+    if(onBlob)onBlob(blob,filename);
+    uploadPdfToDrive(blob,filename);
+  };
+  if(attach&&attach.length){
+    attMerge(blob0).then(b=>finish(b,(previewNote?previewNote+' · ':'')+attach.length+(attach.length===1?' PDF allegato in coda':' PDF allegati in coda')))
+      .catch(e=>{toast('Allegati non uniti: '+(e&&e.message||'errore')+'. Report generato senza allegati');finish(blob0);});
+  }else finish(blob0);
 }
 
 function currentPaneIsSopralluogo(){
