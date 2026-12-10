@@ -376,10 +376,10 @@ textarea.br-in{resize:vertical;min-height:44px}
   </div>
   <input type="file" id="file-giornaliera" accept="image/*" capture="environment" multiple onchange="addPhotos('giornaliera',this)">
   <div class="sec-lbl">Allegati PDF</div>
-  <div class="card" id="att-card">
-    <div id="att-list" style="font-size:14px"></div>
-    <button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="document.getElementById('file-att').click()">+ Aggiungi PDF</button>
-    <div style="font-size:12px;color:var(--label2);margin-top:6px">I PDF vengono aggiunti in coda al report giornaliero quando lo generi. Restano finché non chiudi l'app o azzeri la giornata.</div>
+  <div class="card" id="att-card" style="padding:14px 16px">
+    <div id="att-list" style="font-size:15px"></div>
+    <button class="btn btn-ghost" style="margin-top:12px;width:100%;justify-content:center;text-align:center" onclick="document.getElementById('file-att').click()">+ Aggiungi PDF</button>
+    <div style="font-size:12.5px;line-height:1.4;color:var(--label2);margin-top:10px">I PDF vengono aggiunti in coda al report giornaliero quando lo generi. Restano finché non chiudi l'app o azzeri la giornata.</div>
   </div>
   <input type="file" id="file-att" accept="application/pdf,.pdf" multiple style="display:none" onchange="attAdd(this)">
   <div class="sec-lbl">Check-list</div>
@@ -1663,7 +1663,7 @@ async function attAdd(inp){
 function attDel(id){attPdf=attPdf.filter(x=>x.id!==id);attRender();}
 function attRender(){
   const el=document.getElementById('att-list');if(!el)return;
-  el.innerHTML=attPdf.length?attPdf.map(x=>`<div class="br-it" style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.name)}</b><div style="font-size:12px;color:var(--label2)">${x.pages} ${x.pages===1?'pagina':'pagine'} · ${(x.size/1048576).toFixed(1)} MB</div></div><button class="br-x" onclick="attDel('${x.id}')">Rimuovi</button></div>`).join(''):'<div style="color:var(--label2)">Nessun allegato</div>';
+  el.innerHTML=attPdf.length?attPdf.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--sep2)"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.name)}</b><div style="font-size:12px;color:var(--label2)">${x.pages} ${x.pages===1?'pagina':'pagine'} · ${(x.size/1048576).toFixed(1)} MB</div></div><button class="br-x" onclick="attDel('${x.id}')">Rimuovi</button></div>`).join(''):'<div style="color:var(--label2);padding:2px 0">Nessun allegato</div>';
 }
 attRender();
 async function attMerge(blob){
