@@ -364,7 +364,7 @@ textarea.br-in{resize:vertical;min-height:44px}
   <div class="card">
     <div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="g-cantiere" list="dl-cantieri" placeholder="Nome / indirizzo"></div>
     <div class="form-row"><div class="form-lbl">Data</div><input class="form-inp" id="g-data" type="date"></div>
-    <div class="form-row"><div class="form-lbl">Presenza</div><select class="form-sel" id="g-pres"><option value="PRESENTE">Presente in cantiere</option><option value="ASSENTE">Assente (report da remoto)</option></select></div>
+    <div class="form-row"><div class="form-lbl">Presenza</div><select class="form-sel" id="g-pres"><option value="AUTO">Automatica (dal registro presenze)</option><option value="PRESENTE">Presente in cantiere</option><option value="ASSENTE">Assente (report da remoto)</option></select></div>
     <div class="form-row"><div class="form-lbl">Meteo</div><select class="form-sel" id="g-meteo"><option>Sereno</option><option>Parzialmente nuvoloso</option><option>Pioggia</option><option>Temporale</option><option>Nebbia</option><option>Neve / gelo</option><option>Vento forte</option></select></div>
     <div class="form-row"><div class="form-lbl">Temperatura</div><input class="form-inp" id="g-temp" type="number" placeholder="°C"></div>
     <div class="form-row" style="align-items:flex-start;padding-top:14px"><div class="form-lbl" style="padding-top:2px">Lavorazioni</div><textarea class="form-ta" id="g-lavorazioni" placeholder="Cosa viene eseguito oggi..."></textarea></div>
@@ -1521,8 +1521,9 @@ function genReport(){
     cant=gv('g-cantiere')||'[cantiere]';
     chkAuto();
     const data=gv('g-data'),meteo=gv('g-meteo'),temp=gv('g-temp'),lav=gv('g-lavorazioni');
+    {const x=repPresenza();if(x.why)toast(x.why);}
     const{total,done}=getCnt('giornaliera');
-    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza del site manager',gv('g-pres')==='ASSENTE'?'Assente (report da remoto)':'Presente in cantiere'],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
+    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza del site manager',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
     if(lav)meta.push(['Lavorazioni',lav]);
     sections=CHECKLISTS.giornaliera.filter(s=>!s.tipo).map(sec=>({
       title:sec.titolo,score:null,
@@ -1567,7 +1568,7 @@ function genReport(){
     actions:null,
     photos:photos[cadKey]||[],
     footnote,
-    filenamePrefix:`${repFileDate()}_${tm[currentRepType]}${currentRepType==='giornaliero'?'_'+(gv('g-pres')==='ASSENTE'?'ASSENTE':'PRESENTE'):''}_${cant.replace(/[^a-zA-Z0-9À-ÿ]/g,'-').replace(/-+/g,'-').slice(0,30)}${revSuf}`,
+    filenamePrefix:`${repFileDate()}_${tm[currentRepType]}${currentRepType==='giornaliero'?'_'+repPresenza().v:''}_${cant.replace(/[^a-zA-Z0-9À-ÿ]/g,'-').replace(/-+/g,'-').slice(0,30)}${revSuf}`,
     embed:embedObj
   });
 }
@@ -2009,6 +2010,16 @@ function prSyncCtx(){
   prRender();
 }
 
+// Presenza del site manager: dal registro presenze (nome in "Compilato da" tra i presenti del giorno e del cantiere)
+function repPresenza(){
+  const m=gv('g-pres');if(m==='PRESENTE'||m==='ASSENTE')return{v:m,auto:false};
+  const tk=s=>prKey(s).split(' ').filter(Boolean),me=tk(gv('p-compilatore')),ck=prKey(gv('g-cantiere')),data=gv('g-data')||prToday();
+  if(!me.length)return{v:'DA-VERIFICARE',auto:true,why:'Scrivi il tuo nome in "Compilato da" (Registro presenze) per il rilevamento automatico'};
+  const day=PR.records.filter(r=>r.ck===ck&&r.data===data&&!r.ann);
+  if(!day.length)return{v:'DA-VERIFICARE',auto:true,why:'Nessuna presenza registrata per quel cantiere e giorno: presenza non rilevabile'};
+  const hit=day.some(r=>{const t=tk(r.nome);return t.length&&(me.every(x=>t.includes(x))||t.every(x=>me.includes(x)));});
+  return{v:hit?'PRESENTE':'ASSENTE',auto:true};
+}
 function prDay(ck,data){
   const all=PR.records.filter(r=>r.ck===ck&&r.data===data);
   // Raggruppate per azienda (nell'ordine in cui compaiono); dentro l'azienda per orario di ingresso e poi per inserimento
