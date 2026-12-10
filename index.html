@@ -1637,7 +1637,7 @@ function pdfSafe(s){
     .replace(/[^\n -~¡-ÿ€‘’“”•–—…]/g,'');
 }
 
-// Allegati PDF del giornaliero (schizzi): uniti in coda al report con pdf-lib (file locale, caricato solo quando serve)
+// Allegati PDF del giornaliero: uniti in coda al report con pdf-lib (file locale, caricato solo quando serve)
 let attPdf=[],attLibP=null;
 function attLib(){
   if(window.PDFLib)return Promise.resolve(window.PDFLib);
