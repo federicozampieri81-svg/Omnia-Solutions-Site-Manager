@@ -1536,7 +1536,7 @@ function genReport(){
     const data=gv('g-data'),meteo=gv('g-meteo'),temp=gv('g-temp'),lav=gv('g-lavorazioni');
     {const x=repPresenza();if(x.why)toast(x.why);}
     const{total,done}=getCnt('giornaliera');
-    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza del site manager',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
+    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza SM',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
     if(lav)meta.push(['Lavorazioni',lav]);
     if(attPdf.length)meta.push(['Allegati PDF',attPdf.map((x,i)=>(i+1)+') '+x.name+' ('+x.pages+' pag.)').join(' - ')]);
     sections=CHECKLISTS.giornaliera.filter(s=>!s.tipo).map(sec=>({
