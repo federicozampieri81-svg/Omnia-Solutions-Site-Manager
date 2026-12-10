@@ -360,6 +360,7 @@ textarea.br-in{resize:vertical;min-height:44px}
     <div class="auth-text" id="auth-text"><b>Accedi a Google Drive</b>Necessario per salvare report e foto</div>
     <div class="gsi-btn-wrap" id="gsi-btn"></div>
   </div>
+  <div id="dr-banner"></div>
   <div class="sec-lbl">Dati del giorno</div>
   <div class="card">
     <div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="g-cantiere" list="dl-cantieri" placeholder="Nome / indirizzo"></div>
@@ -373,6 +374,7 @@ textarea.br-in{resize:vertical;min-height:44px}
   <div class="card">
     <div class="photo-grid" id="photos-giornaliera"></div>
     <div class="photo-count" id="photos-giornaliera-count">0 foto</div>
+    <div class="photo-count" id="draft-status" style="margin-top:4px"></div>
   </div>
   <input type="file" id="file-giornaliera" accept="image/*" capture="environment" multiple onchange="addPhotos('giornaliera',this)">
   <div class="sec-lbl">Allegati PDF</div>
@@ -1166,6 +1168,7 @@ function showPane(name){
   if(name==='briefing'&&typeof brShow==='function')brShow();
   if(name==='calendario'&&typeof calShow==='function')calShow();
   if(name==='giornaliera'&&typeof chkAuto==='function')chkAuto();
+  if(name==='giornaliera'&&typeof drCheck==='function')drCheck();
   if(name==='storico'&&typeof rdRender==='function'){rdRender();brSavedRender();dvLoad();}
   document.querySelector('.tab[data-p="'+tp+'"]')?.classList.add('active');
 }
@@ -1203,6 +1206,7 @@ function saveState(){
     });
     sessionStorage.setItem('smcl',JSON.stringify(s));
   }catch(e){}
+  if(typeof drTouch==='function')drTouch();
   if(typeof opzSync==='function')opzSync();
 }
 
@@ -1494,6 +1498,7 @@ function savePhotos(){
   }catch(e){
     toast('Troppe foto per la memoria di sessione — genera il report per liberare spazio');
   }
+  if(typeof drTouch==='function')drTouch();
 }
 function loadPhotos(){
   try{const raw=sessionStorage.getItem('smPhotos');if(raw)photos={...photos,...JSON.parse(raw)};}catch(e){}
@@ -2674,6 +2679,7 @@ async function prDriveSync(){
     }
     prBk.pulled=true;
     await prDrivePush();
+    setTimeout(()=>{if(typeof drCheck==='function')drCheck();},0);
   }catch(e){prBk.err=e.message;}
   prBk.busy=false;prBkRender();
 }
@@ -2718,6 +2724,129 @@ function prBkRender(){
   const t=prBk.last?prBk.last.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'';
   box('ok',`<b>Backup su Drive aggiornato</b>${t?' alle '+t:''}. Il registro si ripristina da solo a ogni accesso.`);
 }
+// ── Bozza della giornata su Drive: foto + compilazione del giornaliero, per continuare su un altro dispositivo ──
+const DR_DIR='Bozze giornata';
+const DR={dir:null,key:'',fid:null,ph:{},ready:false,pending:false,busy:false,timer:null,hash:'',last:null,err:'',man:null};
+const drSlug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const drKey=()=>{const c=drSlug(gv('g-cantiere')),d=gv('g-data');return c&&/^\d{4}-\d\d-\d\d$/.test(d)?c+'_'+d:'';};
+const drQ=n=>String(n).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const drSeen=(k,v)=>{try{if(v===undefined)return localStorage.getItem('smDrSeen_'+k)||'';localStorage.setItem('smDrSeen_'+k,v);}catch(e){return '';}};
+function drBlob(u){const m=/^data:([^;,]+)(;base64)?,(.*)$/s.exec(u||'');if(!m)throw new Error('foto non valida');const bin=atob(m[3]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]});}
+async function drFolder(){
+  if(DR.dir)return DR.dir;
+  const q=encodeURIComponent("name='"+DR_DIR+"' and mimeType='application/vnd.google-apps.folder' and '"+FOLDER_ID+"' in parents and trashed=false");
+  const j=await (await prDrv('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=1&fields=files(id)')).json();
+  if(j.files&&j.files[0])return DR.dir=j.files[0].id;
+  const c=await prDrv('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:DR_DIR,mimeType:'application/vnd.google-apps.folder',parents:[FOLDER_ID]})});
+  return DR.dir=(await c.json()).id;
+}
+async function drFind(name,dir){
+  const q=encodeURIComponent("name='"+drQ(name)+"' and '"+dir+"' in parents and trashed=false");
+  const j=await (await prDrv('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=1&fields=files(id)')).json();
+  return j.files&&j.files[0]||null;
+}
+function drHasContent(){
+  if((photos.giornaliera||[]).length)return true;
+  const f=gFormGet();return !!(Object.keys(f.cb).length||Object.keys(f.ta).length||Object.keys(f.pills).length||f.lav||f.temp);
+}
+const drHash=()=>JSON.stringify({f:gFormGet(),p:gv('g-pres'),i:(photos.giornaliera||[]).map(x=>x.id)});
+function drStatus(){
+  const el=document.getElementById('draft-status'),bn=document.getElementById('dr-banner');
+  if(bn){
+    if(DR.pending&&DR.man){const m=DR.man,n=(m.photos||[]).length,t=m.upd?new Date(m.upd).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      bn.innerHTML=`<div class="pr-alert info"><b>Bozza della giornata trovata su Drive</b><br>${n} ${n===1?'foto':'foto'} e compilazione salvate il ${esc(t)}.<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-blue btn-sm" onclick="drLoad()">Carica qui</button><button class="btn btn-ghost btn-sm" onclick="drKeep()">Tieni quella di questo dispositivo</button></div></div>`;}
+    else bn.innerHTML='';
+  }
+  if(!el)return;
+  let t='';
+  if(!gAccessToken)t='☁ Accedi a Google Drive per ritrovare foto e compilazione anche su un altro dispositivo';
+  else if(!drKey())t='☁ Inserisci cantiere e data per salvare la bozza su Drive';
+  else if(DR.err)t='☁ Bozza non salvata su Drive: '+DR.err;
+  else if(DR.pending)t='☁ Scegli se caricare la bozza trovata su Drive';
+  else if(DR.busy||(DR.ready&&drHash()!==DR.hash&&drHasContent()))t='☁ Salvo la bozza su Drive...';
+  else if(DR.ready&&DR.last)t='☁ Bozza salvata su Drive alle '+DR.last.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  else if(DR.ready)t='☁ Bozza su Drive attiva: si salva da sola';
+  else t='☁ Controllo la bozza su Drive...';
+  el.textContent=t;
+}
+async function drCheck(){
+  const key=drKey();
+  if(!key||!gAccessToken||!prBk.pulled){DR.ready=false;DR.key=key;drStatus();return;}
+  if(DR.busy||DR.checking)return;
+  DR.checking=true;
+  if(DR.key!==key){DR.key=key;DR.fid=null;DR.ph={};DR.hash='';DR.ready=false;DR.pending=false;DR.man=null;}
+  try{
+    const dir=await drFolder(),f=await drFind('_Bozza_'+key+'.json',dir);
+    if(!f){DR.fid=null;DR.ready=true;DR.pending=false;DR.man=null;DR.err='';}
+    else{
+      DR.fid=f.id;
+      const man=await (await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();
+      DR.man=man;
+      if(man.upd&&man.upd===drSeen(key)){DR.ph={};(man.photos||[]).forEach(x=>{if(x.fid)DR.ph[x.id]=x.fid;});DR.ready=true;DR.pending=false;DR.err='';}
+      else{DR.pending=true;DR.ready=false;}
+    }
+  }catch(e){DR.err=e.message;}
+  DR.checking=false;drStatus();
+  if(DR.ready)drTouch();
+}
+function drTouch(){
+  if(!DR.ready)return;
+  clearTimeout(DR.timer);DR.timer=setTimeout(drPush,5000);drStatus();
+}
+async function drPush(){
+  if(!DR.ready||DR.busy||!gAccessToken||!prBk.pulled)return;
+  const key=drKey();if(!key||key!==DR.key)return;
+  const h=drHash();if(h===DR.hash)return;
+  if(!DR.fid&&!drHasContent())return;
+  DR.busy=true;DR.err='';drStatus();
+  try{
+    const dir=await drFolder(),list=photos.giornaliera||[],ids=list.map(p=>p.id);
+    const multi=async(meta,blob)=>{const fm=new FormData();fm.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));fm.append('file',blob);return (await (await prDrv('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fm})).json()).id;};
+    for(const p of list){
+      if(DR.ph[p.id])continue;
+      const blob=drBlob(p.dataUrl);
+      DR.ph[p.id]=await multi({name:'_BozzaFoto_'+key+'_'+p.id+'.jpg',parents:[dir],mimeType:'image/jpeg'},blob);
+    }
+    for(const id of Object.keys(DR.ph)){
+      if(ids.includes(id))continue;
+      try{await prDrv('https://www.googleapis.com/drive/v3/files/'+DR.ph[id],{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});}catch(e){if(e.status!==404)throw e;}
+      delete DR.ph[id];
+    }
+    const upd=new Date().toISOString();
+    const man={v:1,cant:gv('g-cantiere'),data:gv('g-data'),upd,pres:gv('g-pres'),form:gFormGet(),photos:list.map(p=>({id:p.id,ts:p.ts,src:p.src,fid:DR.ph[p.id]}))};
+    const body=JSON.stringify(man);
+    if(DR.fid){
+      try{await prDrv('https://www.googleapis.com/upload/drive/v3/files/'+DR.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});}
+      catch(e){if(e.status===404){DR.fid=null;}else throw e;}
+    }
+    if(!DR.fid)DR.fid=await multi({name:'_Bozza_'+key+'.json',parents:[dir],mimeType:'application/json'},new Blob([body],{type:'application/json'}));
+    DR.hash=h;DR.man=man;DR.last=new Date();drSeen(key,upd);
+  }catch(e){DR.err=e.message;}
+  DR.busy=false;drStatus();
+  if(!DR.err&&drHash()!==DR.hash)drTouch();
+}
+async function drLoad(){
+  const m=DR.man;if(!m)return;
+  const key=drKey();DR.busy=true;DR.err='';DR.pending=false;drStatus();
+  try{
+    const out=[];
+    for(const x of (m.photos||[])){
+      if(!x.fid)continue;
+      const blob=await (await prDrv('https://www.googleapis.com/drive/v3/files/'+x.fid+'?alt=media')).blob();
+      const dataUrl=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob);});
+      out.push({id:x.id,dataUrl,ts:x.ts,src:x.src});
+    }
+    photos.giornaliera=out;
+    if(m.form)gFormSet(m.form);
+    const pe2=pe('g-pres');if(pe2&&m.pres)pe2.value=m.pres;
+    DR.ph={};(m.photos||[]).forEach(x=>{if(x.fid)DR.ph[x.id]=x.fid;});
+    renderPhotos('giornaliera');savePhotos();saveState();
+    DR.hash=drHash();drSeen(key,m.upd);DR.ready=true;DR.last=null;
+    toast('Bozza caricata: '+out.length+(out.length===1?' foto':' foto'));
+  }catch(e){DR.err=e.message;DR.pending=true;}
+  DR.busy=false;drStatus();
+}
+function drKeep(){DR.pending=false;DR.ready=true;DR.ph={};((DR.man&&DR.man.photos)||[]).forEach(x=>{if(x.fid)DR.ph[x.id]=x.fid;});drStatus();drTouch();}
 // Avvisa prima di chiudere la finestra se ci sono modifiche non ancora salvate né su Drive né in un file
 window.addEventListener('beforeunload',e=>{
   const has=PR.records.length||PR.imprese.length;
@@ -3967,6 +4096,7 @@ window.addEventListener('DOMContentLoaded',init);
 // Installazione come app (Android / Windows / iPhone) e uso offline
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});}
 document.addEventListener('change',saveState);
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='g-cantiere'||e.target.id==='g-data')&&typeof drCheck==='function')drCheck();});
 </script>
 </body>
 </html>
