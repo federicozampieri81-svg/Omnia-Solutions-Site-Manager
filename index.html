@@ -375,8 +375,10 @@ textarea.br-in{resize:vertical;min-height:44px}
     <div class="photo-grid" id="photos-giornaliera"></div>
     <div class="photo-count" id="photos-giornaliera-count">0 foto</div>
     <div class="photo-count" id="draft-status" style="margin-top:4px"></div>
-    <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="drList()">☁ Cerca bozze su Drive</button>
-    <div id="dr-list"></div>
+    <div style="padding:6px 16px 16px">
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;text-align:center" onclick="drList()">☁ Cerca bozze su Drive</button>
+      <div id="dr-list"></div>
+    </div>
   </div>
   <input type="file" id="file-giornaliera" accept="image/*" multiple onchange="addPhotos('giornaliera',this)">
   <div class="sec-lbl">Allegati PDF</div>
@@ -2790,6 +2792,30 @@ async function drCheck(){
   }catch(e){DR.err=e.message;}
   DR.checking=false;drStatus();
   if(DR.ready)drTouch();
+  drCleanup();
+}
+const DR_DAYS=7;
+// Cancella (nel cestino di Drive, recuperabili 30 giorni) le bozze non toccate da piu di 7 giorni, con le loro foto. Al massimo una volta al giorno.
+async function drCleanup(){
+  try{
+    const st=localStorage.getItem('smDrClean')||'',oggi=new Date().toISOString().slice(0,10);
+    if(st===oggi||!gAccessToken)return;
+    const dir=await drFolder(),lim=Date.now()-DR_DAYS*864e5;
+    const q=encodeURIComponent("name contains '_Bozza' and '"+dir+"' in parents and trashed=false");
+    const j=await (await prDrv('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=1000&fields=files(id,name,modifiedTime)')).json();
+    const fl=j.files||[],cur=drKey(),old=new Set();
+    fl.forEach(f=>{const m=/^_Bozza_(.+)\.json$/.exec(f.name);if(m&&m[1]!==cur&&new Date(f.modifiedTime).getTime()<lim)old.add(m[1]);});
+    let n=0;
+    for(const f of fl){
+      const mj=/^_Bozza_(.+)\.json$/.exec(f.name),mf=/^_BozzaFoto_(.+?)_[^_]+\.jpg$/.exec(f.name);
+      const key=mj?mj[1]:mf?mf[1]:'';
+      if(!key||key===cur)continue;
+      if(old.has(key)||(mf&&new Date(f.modifiedTime).getTime()<lim&&!fl.some(x=>x.name==='_Bozza_'+key+'.json'))){
+        try{await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});n++;}catch(e){}
+      }
+    }
+    localStorage.setItem('smDrClean',oggi);
+  }catch(e){}
 }
 function drTouch(){
   if(!DR.ready)return;
@@ -2858,10 +2884,13 @@ async function drList(){
     const j=await (await prDrv('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=50&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)')).json();
     const fl=(j.files||[]).filter(f=>/\.json$/.test(f.name));
     if(!fl.length){el.innerHTML='<div class="pr-alert info" style="margin-top:8px">Nessuna bozza trovata nella cartella "'+DR_DIR+'" di Drive.</div>';return;}
+    const dk=f=>(f.name.match(/(\d{4}-\d\d-\d\d)\.json$/)||[])[1]||'';
+    fl.sort((a,b)=>dk(b).localeCompare(dk(a)));
     window._drFiles=fl;
-    el.innerHTML='<div style="margin-top:8px">'+fl.map((f,i)=>{
-      const k=f.name.replace(/^_Bozza_/,'').replace(/\.json$/,''),t=new Date(f.modifiedTime).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--sep,#ddd)"><div style="flex:1;font-size:14px;line-height:1.3"><b>'+esc(k)+'</b><br><span style="color:var(--label2);font-size:12.5px">salvata il '+esc(t)+'</span></div><button class="btn btn-blue btn-sm" onclick="drLoadFile('+i+')">Carica</button></div>';
+    el.innerHTML='<div style="margin-top:12px;border:1px solid var(--sep,#d8d8d8);border-radius:12px;overflow:hidden">'+fl.map((f,i)=>{
+      const d=dk(f),dd=d?d.split('-').reverse().join('/'):'?',cs=f.name.replace(/^_Bozza_/,'').replace(/_?\d{4}-\d\d-\d\d\.json$/,'').replace(/-/g,' ');
+      const t=new Date(f.modifiedTime).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;'+(i?'border-top:1px solid var(--sep,#d8d8d8)':'')+'"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">'+esc(dd)+'</div><div style="font-size:12.5px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(cs)+'</div><div style="font-size:12.5px;color:var(--label2)">salvata il '+esc(t)+'</div></div><button class="btn btn-blue btn-sm" style="flex:none" onclick="drLoadFile('+i+')">Carica</button></div>';
     }).join('')+'</div>';
   }catch(e){el.innerHTML='<div class="pr-alert info" style="margin-top:8px">Errore: '+esc(e.message||'')+'</div>';}
 }
