@@ -376,6 +376,7 @@ textarea.br-in{resize:vertical;min-height:44px}
     <div class="photo-count" id="photos-giornaliera-count">0 foto</div>
     <div class="photo-count" id="draft-status" style="margin-top:4px"></div>
     <div style="padding:6px 16px 16px">
+      <button class="btn btn-blue" style="width:100%;justify-content:center;text-align:center;margin-bottom:8px" onclick="drSaveNow()">☁ Salva come bozza</button>
       <button class="btn btn-ghost" style="width:100%;justify-content:center;text-align:center" onclick="drList()">☁ Cerca bozze su Drive</button>
       <div id="dr-list"></div>
     </div>
@@ -2873,6 +2874,21 @@ async function drLoad(){
     toast('Bozza caricata: '+out.length+(out.length===1?' foto':' foto'));
   }catch(e){DR.err=e.message;DR.pending=true;}
   DR.busy=false;drStatus();
+}
+async function drSaveNow(){
+  if(!gAccessToken){toast('Accedi prima a Google Drive');return;}
+  if(!drKey()){toast('Inserisci cantiere e data');return;}
+  if(!drHasContent()){toast('Niente da salvare: aggiungi foto o compila qualcosa');return;}
+  if(DR.checking||DR.busy){toast('Un attimo, sto sincronizzando...');return;}
+  if(!prBk.pulled){toast('Attendi il collegamento a Drive e riprova');return;}
+  if(DR.pending&&!confirm('Su Drive c\'e gia una bozza di questa giornata. La sostituisco con quella di questo dispositivo?'))return;
+  if(DR.pending||!DR.ready){DR.pending=false;DR.ready=true;DR.key=drKey();}
+  clearTimeout(DR.timer);
+  toast('Salvo la bozza su Drive...');
+  DR.hash='';await drPush();
+  if(DR.err){toast('Bozza NON salvata: '+DR.err);return;}
+  const n=(photos.giornaliera||[]).length;
+  toast('Bozza salvata su Drive: '+n+(n===1?' foto':' foto')+'. Aprila dal Mac con "Carica qui"');
 }
 async function drList(){
   const el=document.getElementById('dr-list');if(!el)return;
