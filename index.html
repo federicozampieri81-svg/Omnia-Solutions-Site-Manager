@@ -2792,6 +2792,30 @@ async function drCheck(){
   }catch(e){DR.err=e.message;}
   DR.checking=false;drStatus();
   if(DR.ready)drTouch();
+  drCleanup();
+}
+const DR_DAYS=7;
+// Cancella (nel cestino di Drive, recuperabili 30 giorni) le bozze non toccate da piu di 7 giorni, con le loro foto. Al massimo una volta al giorno.
+async function drCleanup(){
+  try{
+    const st=localStorage.getItem('smDrClean')||'',oggi=new Date().toISOString().slice(0,10);
+    if(st===oggi||!gAccessToken)return;
+    const dir=await drFolder(),lim=Date.now()-DR_DAYS*864e5;
+    const q=encodeURIComponent("name contains '_Bozza' and '"+dir+"' in parents and trashed=false");
+    const j=await (await prDrv('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=1000&fields=files(id,name,modifiedTime)')).json();
+    const fl=j.files||[],cur=drKey(),old=new Set();
+    fl.forEach(f=>{const m=/^_Bozza_(.+)\.json$/.exec(f.name);if(m&&m[1]!==cur&&new Date(f.modifiedTime).getTime()<lim)old.add(m[1]);});
+    let n=0;
+    for(const f of fl){
+      const mj=/^_Bozza_(.+)\.json$/.exec(f.name),mf=/^_BozzaFoto_(.+?)_[^_]+\.jpg$/.exec(f.name);
+      const key=mj?mj[1]:mf?mf[1]:'';
+      if(!key||key===cur)continue;
+      if(old.has(key)||(mf&&new Date(f.modifiedTime).getTime()<lim&&!fl.some(x=>x.name==='_Bozza_'+key+'.json'))){
+        try{await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});n++;}catch(e){}
+      }
+    }
+    localStorage.setItem('smDrClean',oggi);
+  }catch(e){}
 }
 function drTouch(){
   if(!DR.ready)return;
