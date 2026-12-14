@@ -1477,6 +1477,11 @@ function removePhoto(cad,id){
   renderPhotos(cad);savePhotos();
 }
 
+// Selettore "a file": senza il tipo image/* Android apre l'esplora file (Immagini, Download, Galleria) invece del selettore foto di Google Foto.
+function addFromFiles(cad){
+  const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.jpg,.jpeg,.png,.webp';
+  i.onchange=()=>addPhotos(cad,i);i.click();
+}
 function renderPhotos(cad){
   const grid=document.getElementById('photos-'+cad);
   const cnt=document.getElementById('photos-'+cad+'-count');
@@ -1491,6 +1496,10 @@ function renderPhotos(cad){
     <div class="photo-add" onclick="document.getElementById('file-${cad}').click()">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       <span>Aggiungi</span>
+    </div>
+    <div class="photo-add" onclick="addFromFiles('${cad}')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Da file</span>
     </div>`;
   if(cnt)cnt.textContent=`${photos[cad].length} foto`;
 }
