@@ -1750,6 +1750,7 @@ async function attAdd(inp){
     if(attPdf.reduce((a,x)=>a+x.size,0)+f.size>30*1024*1024){toast('Totale allegati oltre 30 MB');break;}
     try{
       const bytes=new Uint8Array(await f.arrayBuffer()),d=await L.PDFDocument.load(bytes);
+      if(d.getPageCount()>300){toast(f.name+': troppe pagine (max 300)');continue;}
       attPdf.push({id:'at'+Date.now()+n++,name:f.name,size:f.size,pages:d.getPageCount(),bytes});
     }catch(e){toast(f.name+': PDF non leggibile o protetto da password');}
   }
@@ -2703,7 +2704,7 @@ function prSanitize(s){
   if(c.ac&&typeof c.ac==='object')Object.keys(c.ac).forEach(k=>{const v=c.ac[k];if(v&&typeof v==='object')o.cal.ac[k]={op:String(v.op||'').slice(0,20),h:String(v.h||'').slice(0,20),u:+v.u||0};if(v.o!==undefined&&isFinite(+v.o))o.cal.ac[k].o=+v.o;if(v.hid)o.cal.ac[k].hid=1;if(v.fin)o.cal.ac[k].fin=1;if(v.n)o.cal.ac[k].n=String(v.n).slice(0,160);});
   o.briefs={};Object.keys(s.briefs||{}).forEach(k=>{
     const b=s.briefs[k];if(!b||typeof b!=='object')return;
-    ['sq','att','mat'].forEach(a=>{b[a]=arr(b[a]);b[a].forEach(x=>{if(!x||typeof x!=='object')return;if(!PR_IDOK.test(x.id||''))x.id=brUid();if(a==='sq'){x.lav=arr(x.lav);x.lav.forEach(l=>{if(!l)return;if(!PR_IDOK.test(l.id||''))l.id=brUid();if(l.img){l.img=arr(l.img).filter(m=>m&&typeof m.d==='string'&&m.d.startsWith('data:image/jpeg;base64,')).slice(0,3).map(m=>({id:PR_IDOK.test(m.id||'')?m.id:brUid(),d:m.d,cap:String(m.cap||'').slice(0,120)}));if(!l.img.length)delete l.img;}});}});});
+    ['sq','att','mat'].forEach(a=>{b[a]=arr(b[a]);b[a].forEach(x=>{if(!x||typeof x!=='object')return;if(!PR_IDOK.test(x.id||''))x.id=brUid();if(a==='sq'){x.lav=arr(x.lav);x.lav.forEach(l=>{if(!l)return;if(!PR_IDOK.test(l.id||''))l.id=brUid();if(l.img){l.img=arr(l.img).filter(m=>m&&typeof m.d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.d)).slice(0,3).map(m=>({id:PR_IDOK.test(m.id||'')?m.id:brUid(),d:m.d,cap:String(m.cap||'').slice(0,120)}));if(!l.img.length)delete l.img;}});}});});
     o.briefs[k]=b;});
   o.vis={};Object.keys(s.vis||{}).forEach(k=>{const v=s.vis[k];if(v&&typeof v==='object'&&typeof v.testo==='string')o.vis[k]={k:String(v.k||k),ck:String(v.ck||''),cant:String(v.cant||''),data:String(v.data||''),testo:v.testo.slice(0,4000),upd:String(v.upd||'')};});
   o.snap=(s.snap&&typeof s.snap==='object')?s.snap:{};o.locks=(s.locks&&typeof s.locks==='object')?s.locks:{};o.log=arr(s.log);
@@ -2859,6 +2860,16 @@ function drStatus(){
   else t='☁ Controllo la bozza su Drive...';
   el.textContent=t;
 }
+// Una bozza letta da Drive e' un dato esterno: tengo solo i campi attesi, con formato controllato
+function drClean(m){
+  if(!m||typeof m!=='object')return null;
+  const ph=Array.isArray(m.photos)?m.photos:[];
+  m.photos=ph.filter(x=>x&&PR_IDOK.test(String(x.id||''))&&PR_IDOK.test(String(x.fid||''))).slice(0,60).map(x=>({id:x.id,fid:x.fid,ts:String(x.ts||'').slice(0,40),src:String(x.src||'').slice(0,20)}));
+  m.upd=String(m.upd||'').slice(0,40);m.pres=String(m.pres||'').slice(0,20);
+  const f=(m.form&&typeof m.form==='object')?m.form:{},pl={};
+  Object.keys(f.pills||{}).forEach(k=>{if(/^[\w-]{1,40}$/.test(k)&&/^[a-z]{1,8}$/.test(String(f.pills[k])))pl[k]=f.pills[k];});
+  f.pills=pl;m.form=f;return m;
+}
 async function drCheck(){
   const key=drKey();
   if(!key||!gAccessToken||!prBk.pulled){DR.ready=false;DR.key=key;drStatus();return;}
@@ -2870,7 +2881,8 @@ async function drCheck(){
     if(!f){DR.fid=null;DR.ready=true;DR.pending=false;DR.man=null;DR.err='';}
     else{
       DR.fid=f.id;
-      const man=await (await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();
+      const man=drClean(await (await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json());
+      if(!man)throw new Error('bozza non valida');
       DR.man=man;
       if(man.upd&&man.upd===drSeen(key)){DR.ph={};(man.photos||[]).forEach(x=>{if(x.fid)DR.ph[x.id]=x.fid;});DR.ready=true;DR.pending=false;DR.err='';}
       else{DR.pending=true;DR.ready=false;}
@@ -2999,7 +3011,8 @@ async function drLoadFile(i){
   const f=(window._drFiles||[])[i];if(!f)return;
   if(drHasContent()&&!confirm('Questo sostituisce foto e compilazione attuali con la bozza scelta. Continuo?'))return;
   try{
-    const man=await (await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();
+    const man=drClean(await (await prDrv('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json());
+    if(!man)throw new Error('bozza non valida');
     if(man.form)gFormSet(man.form);
     DR.key=drKey();DR.fid=f.id;DR.man=man;DR.ph={};
     await drLoad();
