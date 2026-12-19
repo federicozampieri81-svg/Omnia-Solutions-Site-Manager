@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/Omnia-Solutions-Site-Manager/icon-192.png?v=35">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F3F1EE">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src 'self' blob: https://www.googleapis.com https://accounts.google.com/gsi/ https://oauth2.googleapis.com; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src 'self' blob: https://www.googleapis.com https://accounts.google.com/gsi/ https://oauth2.googleapis.com https://photospicker.googleapis.com https://*.googleusercontent.com; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <title>Site Manager</title>
 <script src="jspdf.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1477,6 +1477,78 @@ function removePhoto(cad,id){
   renderPhotos(cad);savePhotos();
 }
 
+// ── GOOGLE FOTO (Photos Picker API) ───────────────────────────────────────────
+// Si apre il selettore di Google Foto in una nuova scheda; l'app vede solo le foto scelte (permesso di sola lettura).
+const GP_SCOPE='https://www.googleapis.com/auth/photospicker.mediaitems.readonly';
+let gpToken=null,gpExp=0,gpClient=null,gpBusy=false,gpAfter=null;
+try{const sv=JSON.parse(sessionStorage.getItem('gpToken')||'null');if(sv&&sv.exp>Date.now()){gpToken=sv.token;gpExp=sv.exp;}}catch(e){}
+function gpClientInit(){
+  if(gpClient)return gpClient;
+  if(typeof google==='undefined'||!google.accounts)return null;
+  gpClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GP_SCOPE,callback:resp=>{
+    if(resp.error){toast('Permesso Google Foto negato ('+resp.error+')');return;}
+    gpToken=resp.access_token;gpExp=Date.now()+3500*1000;
+    try{sessionStorage.setItem('gpToken',JSON.stringify({token:gpToken,exp:gpExp}));}catch(e){}
+    if(gpAfter){const c=gpAfter;gpAfter=null;toast('Autorizzato. Premi di nuovo "Google Foto"');}
+  }});
+  return gpClient;
+}
+function gpStatus(cad,msg){const el=document.getElementById('photos-'+cad+'-count');if(el)el.textContent=msg;}
+async function gpApi(url,opt){
+  const o=Object.assign({},opt||{});o.headers=Object.assign({'Authorization':'Bearer '+gpToken},o.headers||{});
+  const r=await fetch(url,o);
+  if(r.status===401||r.status===403){gpToken=null;gpExp=0;try{sessionStorage.removeItem('gpToken');}catch(e){}const e=new Error(r.status===403?'permesso Google Foto mancante (API non abilitata o ambito non aggiunto)':'sessione Google Foto scaduta');e.status=r.status;throw e;}
+  if(!r.ok){const e=new Error('Google Foto ha risposto '+r.status);e.status=r.status;throw e;}
+  return r;
+}
+async function gpPick(cad){
+  if(gpBusy){toast('Selezione gia in corso');return;}
+  if(!gpToken||Date.now()>gpExp){
+    const c=gpClientInit();if(!c){toast('Google non ancora caricato, riprova');return;}
+    gpAfter=cad;c.requestAccessToken({prompt:''});return;
+  }
+  gpBusy=true;
+  const win=window.open('about:blank','_blank');   // aperta subito (dentro il tocco) per evitare il blocco popup
+  let sid=null;
+  try{
+    gpStatus(cad,'Apro Google Foto...');
+    const ses=await (await gpApi('https://photospicker.googleapis.com/v1/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pickingConfig:{maxItemCount:'50'}})})).json();
+    sid=ses.id;
+    const uri=ses.pickerUri+'/autoclose';
+    if(win&&!win.closed)win.location.href=uri;else{window.location.href=uri;}
+    const every=Math.max(2,parseFloat((ses.pollingConfig||{}).pollInterval)||5)*1000;
+    const tmo=(parseFloat((ses.pollingConfig||{}).timeoutIn)||600)*1000,t0=Date.now();
+    gpStatus(cad,'Scegli le foto in Google Foto e premi Fine, poi torna qui...');
+    let ok=false;
+    while(Date.now()-t0<tmo){
+      await new Promise(r=>setTimeout(r,every));
+      const st=await (await gpApi('https://photospicker.googleapis.com/v1/sessions/'+sid)).json();
+      if(st.mediaItemsSet){ok=true;break;}
+    }
+    if(!ok){toast('Tempo scaduto: nessuna foto scelta');return;}
+    let items=[],tok='';
+    do{
+      const j=await (await gpApi('https://photospicker.googleapis.com/v1/mediaItems?sessionId='+encodeURIComponent(sid)+'&pageSize=100'+(tok?'&pageToken='+encodeURIComponent(tok):''))).json();
+      items=items.concat(j.mediaItems||[]);tok=j.nextPageToken||'';
+    }while(tok);
+    items=items.filter(m=>m.type==='PHOTO'&&m.mediaFile&&m.mediaFile.baseUrl);
+    if(!items.length){toast('Nessuna foto scelta');return;}
+    const files=[];
+    for(let i=0;i<items.length;i++){
+      gpStatus(cad,'Scarico foto '+(i+1)+' di '+items.length+'...');
+      const m=items[i],r=await gpApi(m.mediaFile.baseUrl+'=w1600-h1600');
+      const b=await r.blob(),t=m.createTime?new Date(m.createTime).getTime():Date.now();
+      files.push(new File([b],m.mediaFile.filename||('gfoto'+i+'.jpg'),{type:b.type||'image/jpeg',lastModified:t}));
+    }
+    addPhotos(cad,{files:files,value:''});
+    toast(files.length+(files.length===1?' foto aggiunta':' foto aggiunte')+' da Google Foto');
+  }catch(e){toast('Google Foto: '+(e.message||'errore'));}
+  finally{
+    gpBusy=false;
+    if(sid){try{gpApi('https://photospicker.googleapis.com/v1/sessions/'+sid,{method:'DELETE'}).catch(()=>{});}catch(e){}}
+    setTimeout(()=>renderPhotos(cad),300);
+  }
+}
 // Selettore "a file": senza il tipo image/* Android apre l'esplora file (Immagini, Download, Galleria) invece del selettore foto di Google Foto.
 function addFromFiles(cad){
   const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.jpg,.jpeg,.png,.webp';
@@ -1500,6 +1572,10 @@ function renderPhotos(cad){
     <div class="photo-add" onclick="addFromFiles('${cad}')">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
       <span>Da file</span>
+    </div>
+    <div class="photo-add" onclick="gpPick('${cad}')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span>Google Foto</span>
     </div>`;
   if(cnt)cnt.textContent=`${photos[cad].length} foto`;
 }
