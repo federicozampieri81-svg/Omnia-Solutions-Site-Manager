@@ -1370,7 +1370,7 @@ function genSPReport(){
   }));
 
   const meta=[
-    ['Cantiere',cant],['Data',data],['Site Manager',isp],['Fase',fase],['Imprese',imp],
+    ['Cantiere',cant],['Data',repGg(data)],['Site Manager',isp],['Fase',fase],['Imprese',imp],
     ['Punteggio',p!==null?p+'/100':'—'],['Giudizio',g.b]
   ];
 
@@ -1606,6 +1606,12 @@ function getSecNote(sid){const el=document.getElementById(sid+'-note');return el
 function getCnt(cad){const cont=document.getElementById('sections-'+cad);if(!cont)return{total:0,done:0};const all=cont.querySelectorAll('input[type=checkbox]');return{total:all.length,done:[...all].filter(i=>i.checked).length};}
 
 // Data di riferimento del report (quella scritta nel report), usata nel nome del file
+// "2026-12-10" -> "Giovedi 10/12/2026" (valori non validi restano com'erano)
+function repGg(iso){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return iso||'—';
+  const [y,m,d]=iso.split('-').map(Number),n=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'][new Date(y,m-1,d).getDay()];
+  return n+' '+String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;
+}
 function repFileDate(){
   const iso=/^\d{4}-\d{2}-\d{2}$/;
   if(currentRepType==='giornaliero'){const d=gv('g-data');return iso.test(d)?d:prToday();}
@@ -1626,7 +1632,7 @@ function genReport(){
     const data=gv('g-data'),meteo=gv('g-meteo'),temp=gv('g-temp'),lav=gv('g-lavorazioni');
     {const x=repPresenza();if(x.why)toast(x.why);}
     const{total,done}=getCnt('giornaliera');
-    meta=[['Destinatario',dest],['Cantiere',cant],['Data',data],['Presenza SM',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
+    meta=[['Destinatario',dest],['Cantiere',cant],['Data',repGg(data)],['Presenza SM',(()=>{const x=repPresenza();return x.v==='ASSENTE'?'Assente (report da remoto)':x.v==='PRESENTE'?'Presente in cantiere':'Da verificare';})()],['Meteo',meteo+(temp?' — '+temp+'°C':'')],['Check-list',`${done}/${total} (${Math.round(done/total*100)||0}%)`]];
     if(lav)meta.push(['Lavorazioni',lav]);
     if(attPdf.length)meta.push(['Allegati PDF',attPdf.map((x,i)=>(i+1)+') '+x.name+' ('+x.pages+' pag.)').join(' - ')]);
     sections=CHECKLISTS.giornaliera.filter(s=>!s.tipo).map(sec=>({
