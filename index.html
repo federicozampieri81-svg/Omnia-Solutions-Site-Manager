@@ -296,6 +296,7 @@ textarea.br-in{resize:vertical;min-height:44px}
 .pl-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:8px}
 .pl-g2 label{font-size:12px;font-weight:600;color:var(--label2)}
 .pl-g2 label .br-in,.pl-g2 label select{display:block;width:100%;margin-top:3px}
+.pl-gr{flex:none;text-align:center;color:var(--label3);cursor:grab;font-size:15px;user-select:none}.pl-as{flex:none;margin-left:4px;font-size:10px;font-weight:700;color:var(--label2);background:rgba(120,120,128,.16);border-radius:6px;padding:1px 5px}.pl-mk{padding:8px 14px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(0,122,255,.07)}.pl-ib{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:.5px solid var(--sep2);font-size:14px}.pl-ib span.t{flex:1;min-width:0;word-break:break-word}.pl-ty{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;font-size:14px}.pl-ty input[type=text],.pl-pp input[type=text]{padding:6px 8px;border-radius:8px;border:1px solid var(--sep);background:var(--card);color:var(--label);font-family:inherit;font-size:14px}.pl-ty input[type=color]{width:34px;height:30px;padding:0;border:none;background:none}.pl-pp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 0}.pl-r.drag{opacity:.4}
 .pl-gd{font-size:14px;line-height:1.5}.pl-gd h3{margin:0 0 6px;font-size:17px}.pl-gd h4{margin:14px 0 4px;font-size:14px}.pl-gd ul,.pl-gd ol{margin:4px 0;padding-left:20px}.pl-gd li{margin:4px 0}.pl-gd p{margin:6px 0}.pl-sm{display:block;font-size:11px;font-weight:400;color:var(--label2);margin-top:2px;line-height:1.3}.pl-tch{touch-action:none}
 .pl-sw{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.pl-sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--sep);color:var(--label2);font-size:12px;padding:0;cursor:pointer}.pl-sw button.on{border-color:var(--label);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--label)}
 .pl-chk{display:flex!important;align-items:center;gap:6px;align-self:end}.pl-chk input{width:auto!important;margin:0!important}
@@ -551,6 +552,10 @@ textarea.br-in{resize:vertical;min-height:44px}
       <p>Il Piano è la tua lavagna per organizzare la commessa. Scrivi le cose da fare, dici <b>quanto durano</b> e <b>in che ordine</b> vanno fatte: l’app calcola da sola le date e disegna le barre (il «diagramma di Gantt»). Se qualcosa cambia, correggi un dato e tutte le date si aggiornano. Salta domeniche, festività e giorni di chiusura.</p>
       <h4>Per iniziare (4 passi)</h4>
       <ol><li>Scrivi il nome del cantiere in alto.</li><li>Premi <b>＋ Attività</b> (o <b>Inserisci modello base</b> per partire da un esempio) e scrivi il nome direttamente nella tabella a sinistra.</li><li>Tocca l’attività: sotto compare il pannello per impostare la <b>durata</b> in giorni lavorativi.</li><li>Per dire «questa va dopo quella», trascina il pallino a destra di una barra sopra un’altra barra, oppure usa «Aggiungi predecessore» nel pannello.</li></ol>
+      <h4>Scrivere in fretta (tastiera)</h4>
+      <ul><li>Tocca il <b>nome</b> di un’attività nella tabella e scrivi: lo modifichi direttamente lì.</li><li><b>Invio</b>: crea subito una nuova attività sotto. <b>Cmd/Ctrl + Invio</b>: crea una sotto-attività. <b>Tab</b>: la rende sotto-attività di quella sopra. <b>Maiusc + Tab</b>: la riporta al livello principale. <b>Alt + ↑ ↓</b>: la sposta. <b>Cmd/Ctrl + Z</b>: annulla.</li><li>Il simbolo <b>⠿</b> a sinistra di ogni riga serve a <b>trascinarla</b>: lascia la riga sul bordo alto o basso di un’altra per metterla prima o dopo; al centro di un’altra riga diventa una sua sotto-attività. Per trasformare una sotto-attività in attività, trascinala sul bordo di una attività principale.</li><li><b>Raccolta rapida</b> (sotto il diagramma): scrivi tutti gli appunti alla rinfusa, poi trascinali (⠿) sul piano o usa «→ Attività» / «→ Sotto-attività».</li></ul>
+      <h4>Giorni di fermo, pioggia, altro</h4>
+      <p>Nella riga delle date in alto al diagramma tocca il <b>primo</b> e poi l’<b>ultimo</b> giorno del periodo: compare una barra con i motivi (Cantiere fermo in rosso, Pioggia in arancione…). Scegline uno e i giorni si colorano. Se il motivo «ferma i lavori», le attività slittano da sole. Per cambiare colori, aggiungere motivi o togliere «ferma i lavori» (es. un promemoria «Collaudo») vai in <i>Impostazioni del piano → Motivi</i>.</p>
       <h4>Sul diagramma</h4>
       <ul><li><b>Trascina una barra</b> a destra o a sinistra: la sposti nel tempo.</li><li><b>Trascina il bordo destro</b> della barra: cambi la durata.</li><li><b>Trascina il pallino</b> a destra della barra su un’altra barra: le colleghi (la seconda parte quando finisce la prima).</li><li><b>Tocca una freccia</b>: la selezioni e nel pannello puoi cambiarla o toglierla.</li><li>Riga grigia = sabato/domenica/festivo o chiusura. Linea rossa tratteggiata = oggi.</li></ul>
       <h4>I pulsanti in alto</h4>
@@ -563,7 +568,7 @@ textarea.br-in{resize:vertical;min-height:44px}
       <li><b>− ＋</b>: zoom del diagramma. <b>Oggi</b>: ti porta alla data di oggi. <b>Tabella ridotta/completa</b>: nasconde o mostra le colonne di durata, inizio e fine.</li>
       <li><b>Percorso critico</b>: colora di rosso le attività che, se ritardano, spostano la fine dei lavori. Le altre hanno un po’ di margine.</li></ul>
       <h4>Il pannello sotto il diagramma (tocca un’attività)</h4>
-      <ul><li><b>Durata</b>: giorni di lavoro necessari (0 = traguardo).</li><li><b>Non prima del</b>: l’attività non può iniziare prima di questa data (es. arrivo del materiale). Non blocca niente: sposta solo l’inizio in avanti. <b>Blocca questa data</b> la fissa e ignora le attività precedenti (appare un 🔒; se è prima del dovuto, ⚠).</li><li><b>Scadenza</b>: la data entro cui deve finire. Se la sfori la barra diventa rossa.</li><li><b>Priorità</b> (pallino a destra nella tabella) e <b>Stato</b> (○ da fare, ◐ in corso, ● fatta: tocca il simbolo a sinistra del nome per cambiarlo).</li><li><b>Squadra</b>: scrivi chi la esegue. Passa alle sotto-attività. Se la stessa squadra è in due attività negli stessi giorni compare ⚠.</li><li><b>Colore</b>: distingue gli edifici sul diagramma. Passa alle sotto-attività.</li><li><b>Viene dopo (predecessori)</b>: da quali attività dipende. Il tipo dice <i>quando</i>: <b>Fine→Inizio</b> = parte quando l’altra è finita (il caso normale); <b>Inizio→Inizio</b> = parte insieme all’altra; <b>Fine→Fine</b> = finisce insieme all’altra. Il numero accanto è un ritardo (+) o un anticipo (−) in giorni lavorativi, es. +3 per l’asciugatura del massetto.</li><li><b>Interrompi / sposta la squadra</b>: vedi sotto.</li></ul>
+      <ul><li><b>Durata</b>: giorni di lavoro necessari (0 = traguardo).</li><li><b>Non prima del</b>: l’attività non può iniziare prima di questa data (es. arrivo del materiale). Non blocca niente: sposta solo l’inizio in avanti. <b>Blocca questa data</b> la fissa e ignora le attività precedenti (appare un 🔒; se è prima del dovuto, ⚠).</li><li><b>Scadenza</b>: la data entro cui deve finire. Se la sfori la barra diventa rossa.</li><li><b>Priorità</b> (pallino a destra nella tabella) e <b>Stato</b> (○ da fare, ◐ in corso, ● fatta: tocca il simbolo a sinistra del nome per cambiarlo).</li><li><b>Assegnata a</b>: la persona o la ditta responsabile (es. FZ, un fornitore di spessori). Se è registrata in <i>Persone e squadre</i> con email e telefono, i pulsanti <b>✉ Email</b> e <b>💬 WhatsApp</b> aprono un messaggio già scritto (cosa serve, entro quando, cosa blocca): lo controlli e lo invii tu. L’app non invia nulla da sola.</li><li><b>Durata complessiva</b> (sulle attività con sotto-attività): con «le fasi si susseguono» la durata è la somma delle fasi e si aggiorna man mano che le compili.</li><li><b>Squadra</b>: scrivi chi la esegue. In <i>Persone e squadre</i> puoi indicare i componenti. Passa alle sotto-attività. Se la stessa squadra è in due attività negli stessi giorni compare ⚠.</li><li><b>Colore</b>: distingue gli edifici sul diagramma. Passa alle sotto-attività.</li><li><b>Viene dopo (predecessori)</b>: da quali attività dipende. Il tipo dice <i>quando</i>: <b>Fine→Inizio</b> = parte quando l’altra è finita (il caso normale); <b>Inizio→Inizio</b> = parte insieme all’altra; <b>Fine→Fine</b> = finisce insieme all’altra. Il numero accanto è un ritardo (+) o un anticipo (−) in giorni lavorativi, es. +3 per l’asciugatura del massetto.</li><li><b>Interrompi / sposta la squadra</b>: vedi sotto.</li></ul>
       <h4>Interrompi: quando un’attività si ferma e la squadra va altrove</h4>
       <p>Seleziona l’attività, apri «Interrompi / sposta la squadra», scegli da che giorno si ferma e quando riprende (una data, oppure «dopo che finisce» un’altra attività). L’app divide l’attività in <b>parte 1</b> (quello che hai già fatto) e <b>parte 2</b> (i giorni rimasti, che riprende dopo), e sposta di conseguenza le attività che dipendevano da lei. Se la squadra è già impegnata altrove ti avvisa. Si annulla con «Annulla».</p>
       <h4>Variazioni rapide e Impostazioni (in fondo)</h4>
@@ -611,9 +616,16 @@ textarea.br-in{resize:vertical;min-height:44px}
     <div class="card" style="padding:0">
       <div class="pl-hint" id="pl-phone" style="display:none;padding:8px 14px;background:rgba(255,149,0,.12)">📱 Su un telefono il Piano si legge ma è scomodo da modificare: funziona meglio da iPad o da Mac.</div>
       <div class="pl-info" id="pl-info"></div>
+      <div id="pl-mkbar" style="border-bottom:.5px solid var(--sep)"></div>
       <div class="pl-hint" id="pl-empty" style="display:none;padding:14px">Il piano è vuoto. Aggiungi la prima attività con «＋ Attività», oppure parti da un modello di esempio. <button class="rep-btn" onclick="plTemplate()">Inserisci modello base</button></div>
       <div id="pl-box"><div class="pl-flex"><div id="pl-left"></div><div id="pl-gwrap"></div></div></div>
     </div>
+    <div class="card"><details class="pl-det" id="pl-ibd" open><summary>Raccolta rapida (appunti al volo)</summary>
+      <div class="pl-sm" style="margin:6px 0">Scrivi qui tutto quello che ti viene in mente, anche in disordine (una voce per riga). Poi <b>trascina</b> ogni voce sulla riga del piano (⠿ a sinistra): sul bordo alto/basso va prima/dopo quella riga, al centro ne diventa una sotto-attività. Oppure usa i pulsanti.</div>
+      <textarea class="br-in" id="pl-ib-in" rows="2" placeholder="Scrivi e premi Invio (Maiusc+Invio per andare a capo)…" style="width:100%;box-sizing:border-box" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();plIbAdd();}"></textarea>
+      <div class="pl-in"><button class="rep-btn" onclick="plIbAdd()">Aggiungi alla raccolta</button></div>
+      <div id="pl-ibl"></div>
+    </details></div>
     <div id="pl-ed"></div>
     <div class="card"><details class="pl-det"><summary>Variazioni rapide</summary>
       <div class="pl-hint">Per i cambiamenti dell’ultimo minuto. Tutto si può annullare con «Annulla».</div>
@@ -622,9 +634,24 @@ textarea.br-in{resize:vertical;min-height:44px}
     </details></div>
     <div class="card"><details class="pl-det"><summary>Impostazioni del piano</summary>
       <div class="pl-in"><span style="font-size:14px">Inizio commessa</span><input type="date" id="pl-start" onchange="plSetStartPlan(this.value)"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="pl-sat" onchange="plSetSat(this.checked)"> Sabato lavorativo</label></div>
-      <div class="pl-sub">Giorni di chiusura (ferie, maltempo…) — le festività nazionali sono già escluse</div>
+      <div class="pl-sub">Giorni segnati (fermo, pioggia, ferie…) — le festività nazionali sono già escluse</div>
+      <div class="pl-sm" style="margin:2px 0 6px">Più comodo: tocca il primo e l’ultimo giorno nella riga delle date del diagramma. Qui puoi anche inserirli a mano.</div>
       <div id="pl-offl"></div>
-      <div class="pl-in"><input type="date" id="pl-oa"><span style="font-size:14px">→</span><input type="date" id="pl-ob"><input type="text" id="pl-on" placeholder="Motivo (facoltativo)" style="flex:1;min-width:120px"><button class="rep-btn" onclick="plOffAdd()">Aggiungi</button></div>
+      <div class="pl-in"><select id="pl-ok"></select><input type="date" id="pl-oa"><span style="font-size:14px">→</span><input type="date" id="pl-ob"><input type="text" id="pl-on" placeholder="Nota (facoltativa)" style="flex:1;min-width:120px"><button class="rep-btn" onclick="plOffAdd()">Aggiungi</button></div>
+      <div class="pl-sub">Motivi (colori dei giorni)</div>
+      <div class="pl-sm" style="margin:2px 0 6px">Ogni motivo ha un colore. «Ferma i lavori» = in quei giorni nessuno lavora e le attività slittano; se lo togli il giorno è solo un promemoria colorato (es. «Collaudo», «Consegna materiale»).</div>
+      <div id="pl-tyl"></div>
+      <div class="pl-in"><button class="rep-btn" onclick="plTyAdd()">＋ Nuovo motivo</button></div>
+    </details></div>
+    <div class="card"><details class="pl-det"><summary>Persone e squadre</summary>
+      <div class="pl-sub">Persone e contatti</div>
+      <div class="pl-sm" style="margin:2px 0 6px">Chi può avere attività assegnate (tu, un fornitore, un posatore…). Con email e telefono, dal piano scrivi con un tocco per sollecitare un’attività.</div>
+      <div id="pl-ppl"></div>
+      <div class="pl-in"><button class="rep-btn" onclick="plPpAdd()">＋ Persona</button></div>
+      <div class="pl-sub">Squadre e componenti</div>
+      <div class="pl-sm" style="margin:2px 0 6px">Una squadra è un gruppo di persone (es. «Squadra 1: Mario, Luca, Gino»). Il numero dei componenti si calcola da solo.</div>
+      <div id="pl-sql2"></div>
+      <div class="pl-in"><button class="rep-btn" onclick="plSqdAdd()">＋ Squadra</button></div>
     </details></div>
   </div>
 </div>
@@ -4441,9 +4468,18 @@ function plHol(y){
   return PL_HOL[y]=s;
 }
 // cal: {sat:boolean, off:[[dnA,dnB],...]}
+// tipi di giorno segnato (fermo, pioggia, altro): «b» = i lavori si fermano
+const PL_TY0=[{id:'fermo',n:'Cantiere fermo',c:'#E0483E',b:true},{id:'pioggia',n:'Pioggia',c:'#FF9500',b:true}];
+const plTys=set=>(set&&Array.isArray(set.ty)&&set.ty.length)?set.ty:PL_TY0;
 function plCal(set){
-  const s=set||{};
-  return {sat:!!s.sat,off:(s.off||[]).filter(o=>o&&PL_ISO.test(o.a||'')&&PL_ISO.test(o.b||'')).map(o=>[plDn(o.a),plDn(o.b)])};
+  const s=set||{},ty=plTys(s);
+  const blocks=o=>{const t=ty.find(x=>x.id===(o.k||'fermo'));return t?t.b!==false:true;};
+  return {sat:!!s.sat,off:(s.off||[]).filter(o=>o&&PL_ISO.test(o.a||'')&&PL_ISO.test(o.b||'')&&blocks(o)).map(o=>[plDn(o.a),plDn(o.b)])};
+}
+// le fasi di un'attivita' si susseguono (durata = somma)? Se non e' scelto: si' quando le fasi non hanno collegamenti tra loro
+function plSeqOn(by,kids,t){
+  const ks=kids.get(t.id)||[];if(t.sr!==undefined)return !!t.sr&&ks.length>1;
+  const S=new Set(ks);return ks.length>1&&!ks.some(k=>(by.get(k).lk||[]).some(l=>S.has(l.f)));
 }
 function plIsWork(cal,dn){
   const w=plDow(dn);
@@ -4479,7 +4515,11 @@ function plSchedule(tasks,set){
   const ix=plIndex(tasks),by=ix.by,kids=ix.kids;
   const R=new Map(),state=new Map();let cyc=false;
   const anc=t=>{const a=[];let q=t,g=0;while(q&&q.p&&by.has(q.p)&&g++<60){q=by.get(q.p);a.push(q);}return a;};
-  const preds=t=>{const L=[];[t,...anc(t)].forEach(x=>(x.lk||[]).forEach(l=>{if(by.has(l.f)&&l.f!==t.id)L.push(l);}));return L;};
+  const preds=t=>{const L=[];[t,...anc(t)].forEach(x=>{
+    (x.lk||[]).forEach(l=>{if(by.has(l.f)&&l.f!==t.id)L.push(l);});
+    const pp=x.p&&by.get(x.p);
+    if(pp&&plSeqOn(by,kids,pp)){const sb=kids.get(pp.id),i=sb.indexOf(x.id);if(i>0&&sb[i-1]!==t.id)L.push({f:sb[i-1],ty:'FS',lag:0});}
+  });return L;};
   function calc(id){
     if(state.get(id)===2)return R.get(id);
     if(state.get(id)===1){cyc=true;return {es:P0,ef:P0};}
@@ -4574,6 +4614,7 @@ function plSibling(tasks,i,dir){ // indice del fratello precedente (-1) o succes
 function plIsDesc(tasks,k,pid){const by=new Map(tasks.map(t=>[t.id,t]));let q=tasks[k],g=0;while(q&&q.p&&g++<60){if(q.p===pid)return true;q=by.get(q.p);}return false;}
 function plIndent(tasks,i){
   const s=plSibling(tasks,i,-1);if(s<0)return false;
+  if(tasks[s].sr===undefined&&!tasks.some(k=>k.p===tasks[s].id))tasks[s].sr=true;
   tasks[i].p=tasks[s].id;tasks[s].x=false;return true;
 }
 function plOutdent(tasks,i){
@@ -4597,6 +4638,33 @@ function plRemove(tasks,i){
   tasks.forEach(t=>{if(t.lk)t.lk=t.lk.filter(l=>!gone.has(l.f));});
   return gone.size;
 }
+// inserisce un blocco gia' staccato dalla lista vicino a «tid»: prima / dopo / dentro (ultima figlia) / in fondo
+function plPlace(T,blk,tid,zone){
+  const j=T.findIndex(t=>t.id===tid);
+  if(zone==='end'||j<0){blk[0].p='';T.push(...blk);return;}
+  if(zone==='before'){blk[0].p=T[j].p||'';T.splice(j,0,...blk);return;}
+  const b=plBlock(T,j)[1];
+  if(zone==='inside'){const q=T[j];if(q.sr===undefined&&!T.some(k=>k.p===q.id))q.sr=true;blk[0].p=q.id;q.x=false;}
+  else blk[0].p=T[j].p||'';
+  T.splice(b,0,...blk);
+}
+function plMoveTo(T,id,tid,zone){
+  const i=T.findIndex(t=>t.id===id);if(i<0)return 'Attività non trovata';
+  const [a,b]=plBlock(T,i);if(tid&&T.slice(a,b).some(t=>t.id===tid))return 'Non puoi metterla dentro se stessa';
+  const blk=T.splice(a,b-a);plPlace(T,blk,tid,zone);return null;
+}
+// segna / toglie un tipo di giorno su un periodo (dn = numeri giorno)
+function plMarkApply(set,a,b,k){
+  const m=new Map();(set.off||[]).forEach(o=>{if(!PL_ISO.test(o.a||'')||!PL_ISO.test(o.b||''))return;const x=plDn(o.a),y=Math.min(plDn(o.b),x+800);for(let d=x;d<=y;d++)m.set(d,{k:o.k||'fermo',n:o.n||''});});
+  for(let d=a;d<=b;d++){if(k)m.set(d,{k,n:''});else m.delete(d);}
+  const out=[];[...m.keys()].sort((x,y)=>x-y).forEach(d=>{const v=m.get(d),l=out[out.length-1];if(l&&l.b+1===d&&l.k===v.k&&l.n===v.n)l.b=d;else out.push({a:d,b:d,k:v.k,n:v.n});});
+  set.off=out.slice(0,400).map(o=>({a:plIso(o.a),b:plIso(o.b),k:o.k,n:o.n}));
+}
+function plMarkMap(set){
+  const ty=plTys(set),m=new Map();
+  (set.off||[]).forEach(o=>{if(!PL_ISO.test(o.a||'')||!PL_ISO.test(o.b||''))return;const t=ty.find(x=>x.id===(o.k||'fermo')),c=t?t.c:'#8E8E93',n=(t?t.n:'Chiusura')+(o.n?' · '+o.n:'');const a=plDn(o.a),b=Math.min(plDn(o.b),a+800);for(let d=a;d<=b;d++)m.set(d,{c,n});});
+  return m;
+}
 /*PL-ENGINE-END*/
 
 /*PL-UI-START*/
@@ -4608,7 +4676,7 @@ const plUid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const plCk=()=>prKey(gv('pl-cant'));
 const plSh=iso=>{if(!iso)return '—';const p=iso.split('-');return p[2]+'/'+p[1];};
 const plLg=iso=>{if(!iso)return '—';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];};
-function plNewPlan(){return {id:plCk().slice(0,60),n:gv('pl-cant').trim(),u:Date.now(),cur:'s1',ref:'',set:{start:prToday(),sat:false,off:[]},sc:[{id:'s1',n:'Piano',tasks:[]}]};}
+function plNewPlan(){return {id:plCk().slice(0,60),n:gv('pl-cant').trim(),u:Date.now(),cur:'s1',ref:'',set:{start:prToday(),sat:false,off:[]},ib:[],sc:[{id:'s1',n:'Piano',tasks:[]}]};}
 function plGet(create){
   const ck=plCk();if(!ck)return null;
   PR.pl=PR.pl||{};
@@ -4617,7 +4685,7 @@ function plGet(create){
 }
 const plView=()=>plGet(false)||plNewPlan();
 const plSc=P=>P.sc.find(s=>s.id===P.cur)||P.sc[0];
-const plSnap=P=>JSON.stringify({sc:P.sc,set:P.set,cur:P.cur,ref:P.ref});
+const plSnap=P=>JSON.stringify({sc:P.sc,set:P.set,cur:P.cur,ref:P.ref,ib:P.ib||[]});
 function plDo(fn){
   const P=plGet(true);if(!P)return;
   PLX.undo.push(plSnap(P));if(PLX.undo.length>100)PLX.undo.shift();PLX.redo=[];
@@ -4641,23 +4709,41 @@ const plTasksNow=()=>{const P=plView();return plSc(P).tasks;};
 const plById=id=>plTasksNow().find(t=>t.id===id);
 
 // ── azioni sulle attivita
+const plMkTask=(kind,name)=>({id:plUid(),p:'',n:name||(kind==='ms'?'Milestone':'Nuova attività'),d:kind==='ms'?0:5,s:'',fx:false,dl:'',pr:2,st:0,nt:'',x:false,lk:[]});
+// mette una nuova attivita' dopo quella selezionata (o in fondo); kind: sib | child | ms
+function plPutNew(T,nt,kind){
+  const sel=T.findIndex(t=>t.id===PLX.sel);
+  if(sel<0){T.push(nt);return;}
+  const b=plBlock(T,sel)[1];
+  if(kind==='child'){const q=T[sel];if(q.sr===undefined&&!T.some(k=>k.p===q.id))q.sr=true;nt.p=q.id;q.x=false;T.splice(b,0,nt);}
+  else{nt.p=T[sel].p||'';T.splice(b,0,nt);}
+}
 function plAddTask(kind){
-  plDo((P,T)=>{
-    const sel=T.findIndex(t=>t.id===PLX.sel);
-    const nt={id:plUid(),p:'',n:kind==='ms'?'Milestone':'Nuova attività',d:kind==='ms'?0:5,s:'',fx:false,dl:'',pr:2,st:0,nt:'',x:false,lk:[]};
-    if(sel<0){T.push(nt);}
-    else{
-      const [a,b]=plBlock(T,sel);
-      if(kind==='child'){nt.p=T[sel].id;T[sel].x=false;T.splice(b,0,nt);}
-      else{nt.p=T[sel].p||'';T.splice(b,0,nt);}
-    }
-    PLX.sel=nt.id;PLX.focus=nt.id;
-  });
+  plDo((P,T)=>{const nt=plMkTask(kind);plPutNew(T,nt,kind);PLX.sel=nt.id;PLX.focus=nt.id;});
+}
+// tastiera nel nome: Invio = nuova attivita', Cmd/Ctrl+Invio = nuova sotto-attivita', Tab / Maiusc+Tab = rientra / esci, Alt+frecce = sposta
+function plNameKey(ev,id){
+  const k=ev.key,mod=ev.metaKey||ev.ctrlKey,el=ev.target;
+  const commit=()=>{const t=plById(id),v=el.value.trim();if(t&&v&&t.n!==v)plSet(id,'n',v);};
+  if(k==='Enter'){ev.preventDefault();commit();PLX.sel=id;plAddTask(mod?'child':'sib');}
+  else if(k==='Tab'){ev.preventDefault();commit();PLX.sel=id;PLX.focus=id;plStruct(ev.shiftKey?'out':'in');}
+  else if(ev.altKey&&(k==='ArrowUp'||k==='ArrowDown')){ev.preventDefault();commit();PLX.sel=id;PLX.focus=id;plStruct(k==='ArrowUp'?'up':'down');}
+  else if(k==='Escape'){el.blur();}
+}
+// seleziona senza ridisegnare la tabella (cosi' il campo nome resta in modifica al primo tocco)
+function plSelSoft(id){
+  if(PLX.sel===id)return;PLX.sel=id;PLX.hl='';
+  document.querySelectorAll('#pl-left .pl-r').forEach(r=>r.classList.toggle('sel',r.dataset.id===id));
+  const P=plView(),T=plSc(P).tasks,ix=plIndex(T);
+  if(PLX.sch){plGantt(PLX.sch,PLX.rf,plVisible(T),ix,P);plEditor(PLX.sch,P,T,ix);}
 }
 function plSet(id,f,v){
+  if(f==='n'){const q=plById(id);if(q&&q.n===(String(v).trim().slice(0,160)||'(senza nome)'))return;}
   plDo((P,T)=>{
     const t=T.find(x=>x.id===id);if(!t)return;
     if(f==='n')t.n=String(v).trim().slice(0,160)||'(senza nome)';
+    else if(f==='as')t.as=String(v).trim().slice(0,40);
+    else if(f==='sr')t.sr=!!v;
     else if(f==='d')t.d=Math.max(0,Math.min(2000,parseInt(v,10)||0));
     else if(f==='dl')t.dl=PL_ISO.test(v)?v:'';
     else if(f==='pr')t.pr=Math.max(1,Math.min(3,parseInt(v,10)||2));
@@ -4731,9 +4817,9 @@ function plLinkAdd(to){
 function plSetStartPlan(v){if(!PL_ISO.test(v))return;plDo(P=>{P.set.start=v;});}
 function plSetSat(v){plDo(P=>{P.set.sat=!!v;});}
 function plOffAdd(){
-  const a=gv('pl-oa'),b=gv('pl-ob')||a,n=gv('pl-on').trim();
+  const a=gv('pl-oa'),b=gv('pl-ob')||a,n=gv('pl-on').trim(),k=gv('pl-ok')||'fermo';
   if(!PL_ISO.test(a)||!PL_ISO.test(b)||b<a){toast('Inserisci le date di inizio e fine chiusura');return;}
-  plDo(P=>{P.set.off.push({a,b,n:n.slice(0,60)});});pe('pl-oa').value=pe('pl-ob').value=pe('pl-on').value='';
+  plDo(P=>{P.set.off.push({a,b,k,n:n.slice(0,60)});});pe('pl-oa').value=pe('pl-ob').value=pe('pl-on').value='';
 }
 function plOffDel(i){plDo(P=>{P.set.off.splice(i,1);});}
 function plScNew(copyOnly){
@@ -4848,6 +4934,125 @@ function plInterrupt(id){
   const w=PLX.sq&&PLX.sq.get(nid);
   toast(w?'Fatto. ⚠ Nello stesso periodo la squadra è anche su: '+w.join(', '):'Fatto: attività interrotta e ripianificata');
 }
+// ── giorni segnati sul diagramma (fermo, pioggia, altro)
+function plMkBarHtml(P){
+  const mk=PLX.mk,ty=plTys(P.set);
+  if(!mk)return '<div class="pl-sm" style="padding:6px 14px;margin:0">Per segnare giorni di fermo, pioggia o altro: tocca il <b>primo</b> e poi l’<b>ultimo</b> giorno nella riga delle date.</div>';
+  if(mk.b===null)return `<div class="pl-mk">Primo giorno: <b>${plLg(plIso(mk.a))}</b>. Ora tocca l’ultimo giorno del periodo (o lo stesso giorno, per segnarne uno solo). <button class="rep-btn" onclick="plMkClear()">Annulla</button></div>`;
+  const n=mk.b-mk.a+1;
+  return `<div class="pl-mk"><span><b>${plLg(plIso(mk.a))}${n>1?' → '+plLg(plIso(mk.b)):''}</b> (${n} ${n===1?'giorno':'giorni'}) segna come:</span>${ty.map(t=>`<button class="rep-btn" style="border-left:8px solid ${t.c}" onclick="plMark('${t.id}')" title="${t.b!==false?'I lavori si fermano: le attività slittano':'Solo un promemoria colorato: non sposta le attività'}">${esc(t.n)}</button>`).join('')}<button class="rep-btn" onclick="plMark('')" title="Toglie il colore dai giorni scelti">Togli colore</button><button class="rep-btn" onclick="plMkClear()" aria-label="Annulla">✕</button></div>`;
+}
+function plMkClear(){PLX.mk=null;plRender(true);}
+function plMark(k){
+  const m=PLX.mk;if(!m||m.b===null)return;
+  if(m.b-m.a>366){toast('Periodo troppo lungo (massimo un anno)');return;}
+  const t=k&&plTys(plView().set).find(x=>x.id===k);
+  PLX.mk=null;
+  plDo(P=>{plMarkApply(P.set,m.a,m.b,k);});
+  toast(!k?'Colore tolto':t&&t.b!==false?'Giorni segnati: i lavori si fermano e le attività slittano':'Giorni segnati');
+}
+function plTyMat(P){if(!Array.isArray(P.set.ty)||!P.set.ty.length)P.set.ty=JSON.parse(JSON.stringify(PL_TY0));return P.set.ty;}
+function plTySet(i,f,v){plDo(P=>{const t=plTyMat(P)[i];if(!t)return;if(f==='n')t.n=String(v).trim().slice(0,30)||'Altro';else if(f==='c'&&/^#[0-9a-fA-F]{6}$/.test(v))t.c=v;else if(f==='b')t.b=!!v;});}
+function plTyAdd(){plDo(P=>{const a=plTyMat(P);if(a.length>=12){toast('Massimo 12 motivi');return;}a.push({id:'m'+Date.now().toString(36),n:'Nuovo motivo',c:'#5856D6',b:false});});}
+function plTyDel(i){
+  const P=plView(),a=plTys(P.set),t=a[i];if(!t)return;
+  if(a.length<=1){toast('Deve restare almeno un motivo');return;}
+  const used=(P.set.off||[]).filter(o=>(o.k||'fermo')===t.id).length;
+  if(used&&!confirm('Eliminando «'+t.n+'» si tolgono anche i '+used+' periodi segnati con questo motivo. Continuo?'))return;
+  plDo(P2=>{const ar=plTyMat(P2),x=ar[i];if(!x)return;ar.splice(i,1);P2.set.off=(P2.set.off||[]).filter(o=>(o.k||'fermo')!==x.id);});
+}
+// ── persone, squadre
+function plPpAdd(){plDo(P=>{P.set.pp=P.set.pp||[];if(P.set.pp.length<60)P.set.pp.push({n:'',em:'',tel:''});});}
+function plPpSet(i,f,v){plDo(P=>{const x=(P.set.pp||[])[i];if(!x)return;v=String(v).trim();
+  if(f==='n')x.n=v.slice(0,40);else if(f==='em')x.em=/^[^\s@<>"']{1,60}@[^\s@<>"']{1,60}\.[^\s@<>"']{2,20}$/.test(v)?v:'';else if(f==='tel')x.tel=/^[0-9+ ()\-]{5,30}$/.test(v)?v:'';
+  if((f==='em'||f==='tel')&&v&&!x[f])toast(f==='em'?'Email non valida':'Telefono non valido (solo cifre, +, spazi)');});}
+function plPpDel(i){plDo(P=>{(P.set.pp||[]).splice(i,1);});}
+function plSqdAdd(){plDo(P=>{P.set.sqd=P.set.sqd||[];if(P.set.sqd.length<30)P.set.sqd.push({n:'',m:''});});}
+function plSqdSet(i,f,v){plDo(P=>{const x=(P.set.sqd||[])[i];if(!x)return;if(f==='n')x.n=String(v).trim().slice(0,40);else x.m=String(v).slice(0,200);});}
+function plSqdDel(i){plDo(P=>{(P.set.sqd||[]).splice(i,1);});}
+// sollecito: apre email o WhatsApp con il messaggio gia' scritto (lo invii tu)
+function plSol(id,how){
+  const T=plTasksNow(),P=plView(),t=T.find(x=>x.id===id);if(!t||!t.as)return;
+  const sch=plSchedule(T,P.set),r=sch.R.get(id);if(!r)return;
+  const when=plLg(t.dl&&PL_ISO.test(t.dl)?t.dl:plIso(r.ef)),sn=[];
+  T.forEach(x=>(x.lk||[]).forEach(l=>{if(l.f===id)sn.push(x.n);}));
+  const pp=(P.set.pp||[]).find(q=>q.n.trim().toLowerCase()===t.as.trim().toLowerCase())||{},cant=gv('pl-cant').trim();
+  const txt='Buongiorno '+t.as+',\nper il cantiere «'+cant+'» abbiamo bisogno di: '+t.n+'.\nTermine: '+when+'.'+(sn.length?'\nDa questo dipende: '+sn.join(', ')+'.':'')+'\nPotete confermarci i tempi di consegna? Grazie.';
+  if(how==='mail'){location.href='mailto:'+(pp.em||'')+'?subject='+encodeURIComponent('Cantiere '+cant+' – '+t.n)+'&body='+encodeURIComponent(txt);}
+  else{let n=(pp.tel||'').replace(/[^0-9+]/g,'').replace(/^\+/,'').replace(/^00/,'');if(n&&n.length<=10&&n[0]==='3')n='39'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener');}
+  plDo((P2,TT)=>{const x=TT.find(q=>q.id===id);if(x)x.sl=prToday();});
+}
+// ── raccolta rapida
+function plIbAdd(){
+  const el=pe('pl-ib-in');if(!el)return;
+  const L=el.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return;
+  if(!plCk()){toast('Inserisci prima il nome del cantiere');return;}
+  plDo(P=>{P.ib=P.ib||[];L.forEach(n=>{if(P.ib.length<200)P.ib.push({id:plUid(),n:n.slice(0,160)});});});
+  el.value='';
+}
+function plIbDel(id){plDo(P=>{P.ib=(P.ib||[]).filter(x=>x.id!==id);});}
+function plIbTo(id,kind){
+  plDo((P,T)=>{const it=(P.ib||[]).find(x=>x.id===id);if(!it)return;const nt=plMkTask('',it.n);plPutNew(T,nt,kind);P.ib=P.ib.filter(x=>x.id!==id);PLX.sel=nt.id;});
+}
+function plIbRename(id,v){plDo(P=>{const it=(P.ib||[]).find(x=>x.id===id);if(it&&String(v).trim())it.n=String(v).trim().slice(0,160);});}
+function plSideLists(P,T){
+  const ty=plTys(P.set);
+  pe('pl-ok').innerHTML=ty.map(t=>`<option value="${esc(t.id)}">${esc(t.n)}</option>`).join('');
+  pe('pl-tyl').innerHTML=ty.map((t,i)=>`<div class="pl-ty"><input type="color" value="${esc(t.c)}" onchange="plTySet(${i},'c',this.value)" aria-label="Colore"><input type="text" value="${esc(t.n)}" onchange="plTySet(${i},'n',this.value)" style="flex:1;min-width:110px"><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" ${t.b!==false?'checked':''} onchange="plTySet(${i},'b',this.checked)"> ferma i lavori</label><button class="rep-btn" onclick="plTyDel(${i})" aria-label="Elimina">✕</button></div>`).join('');
+  pe('pl-ppl').innerHTML=(P.set.pp||[]).map((x,i)=>`<div class="pl-pp"><input type="text" placeholder="Nome (es. FZ, Rossi srl)" value="${esc(x.n)}" onchange="plPpSet(${i},'n',this.value)" style="flex:1;min-width:120px"><input type="text" placeholder="Email" value="${esc(x.em)}" onchange="plPpSet(${i},'em',this.value)" style="flex:1;min-width:140px"><input type="text" placeholder="Telefono" value="${esc(x.tel)}" onchange="plPpSet(${i},'tel',this.value)" style="width:140px"><button class="rep-btn" onclick="plPpDel(${i})" aria-label="Elimina">✕</button></div>`).join('');
+  pe('pl-sql2').innerHTML=(P.set.sqd||[]).map((x,i)=>{const n=x.m.split(',').map(z=>z.trim()).filter(Boolean).length;return `<div class="pl-pp"><input type="text" placeholder="Nome squadra" value="${esc(x.n)}" onchange="plSqdSet(${i},'n',this.value)" style="width:150px"><input type="text" placeholder="Componenti, separati da virgola" value="${esc(x.m)}" onchange="plSqdSet(${i},'m',this.value)" style="flex:1;min-width:160px"><span style="font-size:13px;color:var(--label2)">${n} ${n===1?'persona':'persone'}</span><button class="rep-btn" onclick="plSqdDel(${i})" aria-label="Elimina">✕</button></div>`;}).join('');
+  pe('pl-ibl').innerHTML=(P.ib||[]).map(x=>`<div class="pl-ib"><span class="pl-gr pl-tch" style="width:22px" title="Trascina sulla riga del piano" onpointerdown="plGripDown(event,'ib','${x.id}')">⠿</span><input type="text" class="br-in t" value="${esc(x.n)}" onchange="plIbRename('${x.id}',this.value)" style="flex:1;min-width:0"><button class="rep-btn" onclick="plIbTo('${x.id}','sib')" title="Diventa una attività, sotto quella selezionata">→ Attività</button><button class="rep-btn" onclick="plIbTo('${x.id}','child')" title="Diventa una sotto-attività di quella selezionata">→ Sotto-attività</button><button class="rep-btn" onclick="plIbDel('${x.id}')" aria-label="Elimina">✕</button></div>`).join('')||'<div class="pl-sm">Nessun appunto: scrivi sopra la prima voce.</div>';
+}
+// ── trascinamento righe (e voci della raccolta) sulla tabella
+let PLR=null;
+function plGripDown(ev,kind,id){
+  if(ev.button>0)return;ev.preventDefault();ev.stopPropagation();
+  PLR={kind,id,x:ev.clientX,y:ev.clientY,moved:false,tid:'',zone:''};
+  document.addEventListener('pointermove',plGripMove);document.addEventListener('pointerup',plGripUp);document.addEventListener('pointercancel',plGripEnd);
+}
+function plDropFind(y){
+  const rows=[...document.querySelectorAll('#pl-left .pl-r')];if(!rows.length)return {tid:'',zone:'end',rect:pe('pl-left').getBoundingClientRect()};
+  const f=rows[0].getBoundingClientRect(),l=rows[rows.length-1].getBoundingClientRect();
+  if(y<f.top)return {tid:rows[0].dataset.id,zone:'before',rect:f};
+  if(y>=l.bottom)return {tid:'',zone:'end',rect:l};
+  for(const r of rows){const q=r.getBoundingClientRect();if(y>=q.top&&y<q.bottom){const k=(y-q.top)/q.height;return {tid:r.dataset.id,zone:k<.28?'before':k>.72?'after':'inside',rect:q};}}
+  return {tid:'',zone:'end',rect:l};
+}
+function plGripMove(ev){
+  if(!PLR)return;
+  if(!PLR.moved&&Math.abs(ev.clientY-PLR.y)+Math.abs(ev.clientX-PLR.x)<6)return;
+  PLR.moved=true;
+  const box=pe('pl-box').getBoundingClientRect();
+  if(ev.clientY<box.top+36)pe('pl-box').scrollTop-=14;else if(ev.clientY>box.bottom-36)pe('pl-box').scrollTop+=14;
+  const f=plDropFind(ev.clientY);
+  let ok=true;
+  if(PLR.kind==='row'&&f.tid){const T=plTasksNow(),i=T.findIndex(t=>t.id===PLR.id);if(i>=0){const [a,b]=plBlock(T,i);if(T.slice(a,b).some(t=>t.id===f.tid))ok=false;}}
+  PLR.tid=ok?f.tid:'';PLR.zone=ok?f.zone:'';PLR.ok=ok;
+  document.querySelectorAll('#pl-left .pl-r').forEach(r=>r.classList.toggle('drag',PLR.kind==='row'&&r.dataset.id===PLR.id));
+  let d=pe('pl-dropi');if(!d){d=document.createElement('div');d.id='pl-dropi';d.style.cssText='position:fixed;z-index:99;pointer-events:none;box-sizing:border-box';document.body.appendChild(d);}
+  if(!ok){d.style.display='none';return;}
+  const q=f.rect;d.style.display='block';d.style.left=q.left+'px';d.style.width=q.width+'px';
+  if(f.zone==='inside'){d.style.top=q.top+'px';d.style.height=q.height+'px';d.style.border='2px solid #007AFF';d.style.background='rgba(0,122,255,.12)';}
+  else{d.style.top=(f.zone==='before'?q.top:q.bottom)-1.5+'px';d.style.height='3px';d.style.border='none';d.style.background='#007AFF';}
+}
+function plGripEnd(){
+  document.removeEventListener('pointermove',plGripMove);document.removeEventListener('pointerup',plGripUp);document.removeEventListener('pointercancel',plGripEnd);
+  const d=pe('pl-dropi');if(d)d.remove();
+  document.querySelectorAll('#pl-left .pl-r.drag').forEach(r=>r.classList.remove('drag'));
+}
+function plGripUp(){
+  const R=PLR;PLR=null;plGripEnd();if(!R)return;
+  if(!R.moved){if(R.kind==='row')plSelect(R.id);return;}
+  if(!R.ok||(!R.tid&&R.zone!=='end'))return;
+  if(R.kind==='row'){
+    const T0=JSON.parse(JSON.stringify(plTasksNow()));
+    const e=plMoveTo(T0,R.id,R.tid,R.zone)||(plSchedule(T0,plView().set).cyc?'Spostamento impossibile: creerebbe un giro nei collegamenti':null);
+    if(e){toast(e);return;}
+    plDo((P,T)=>{plMoveTo(T,R.id,R.tid,R.zone);PLX.sel=R.id;});
+  }else{
+    plDo((P,T)=>{const it=(P.ib||[]).find(x=>x.id===R.id);if(!it)return;const nt=plMkTask('',it.n);plPlace(T,[nt],R.tid,R.zone);P.ib=P.ib.filter(x=>x.id!==R.id);PLX.sel=nt.id;});
+  }
+}
 function plCrit(){PLX.crit=!PLX.crit;plRender(true);}
 function plCols(){PLX.cols=!PLX.cols;plRender(true);}
 function plToday(){const b=pe('pl-box');if(!b||!PLX.x0)return;b.scrollLeft=Math.max(0,(plDn(prToday())-PLX.x0)*PLX.ps-b.clientWidth/2+PLX.lw);}
@@ -4867,7 +5072,7 @@ function plRender(keep){
   pe('pl-sc').innerHTML=P.sc.map(s=>`<option value="${esc(s.id)}"${s.id===P.cur?' selected':''}>${esc(s.n)}</option>`).join('');
   pe('pl-rf').innerHTML='<option value="">— nessuno —</option>'+P.sc.filter(s=>s.id!==P.cur).map(s=>`<option value="${esc(s.id)}"${s.id===P.ref?' selected':''}>${esc(s.n)}</option>`).join('');
   pe('pl-start').value=P.set.start||'';pe('pl-sat').checked=!!P.set.sat;
-  pe('pl-offl').innerHTML=(P.set.off||[]).map((o,i)=>`<div class="pl-off"><span>${esc(plLg(o.a))}${o.b!==o.a?' → '+esc(plLg(o.b)):''}${o.n?' · '+esc(o.n):''}</span><button class="rep-btn" onclick="plOffDel(${i})" aria-label="Elimina">✕</button></div>`).join('');
+  pe('pl-offl').innerHTML=(P.set.off||[]).map((o,i)=>{const ty=plTys(P.set).find(x=>x.id===(o.k||'fermo'));return `<div class="pl-off"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${ty?ty.c:'#8E8E93'};margin-right:6px"></i>${esc(plLg(o.a))}${o.b!==o.a?' → '+esc(plLg(o.b)):''} · ${esc(ty?ty.n:'Chiusura')}${o.n?' · '+esc(o.n):''}</span><button class="rep-btn" onclick="plOffDel(${i})" aria-label="Elimina">✕</button></div>`;}).join('');
   pe('pl-undo').disabled=!PLX.undo.length;pe('pl-redo').disabled=!PLX.redo.length;
   pe('pl-empty').style.display=T.length?'none':'block';
   const sch=plSchedule(T,P.set);PLX.sch=sch;
@@ -4883,19 +5088,22 @@ function plRender(keep){
   if(PLX.sq.size)info+=` · <span style="color:var(--orange)">⚠ ${PLX.sq.size} attività con squadra sovrapposta</span>`;
   if(sch.cyc)info+=' · <span style="color:var(--red)">⚠ giro nei collegamenti</span>';
   pe('pl-info').innerHTML=info;
+  pe('pl-mkbar').innerHTML=plMkBarHtml(P);
+  plSideLists(P,T);
   // tabella (sinistra)
-  const cols=PLX.cols,LW=cols?(26+250+50+112+58+16+(rf?46:0)):(window.innerWidth<700?170:300);PLX.lw=LW;
+  const cols=PLX.cols,LW=cols?(18+26+250+50+112+58+16+(rf?46:0)):(window.innerWidth<700?188:318);PLX.lw=LW;
   const left=pe('pl-left');left.style.width=LW+'px';
-  let h=`<div class="pl-lh" style="height:${PL_HEAD}px"><span style="width:26px"></span><span style="flex:1;min-width:0">Attività</span>${cols?`<span class="pl-c" style="width:50px">Gg</span><span class="pl-c" style="width:112px">Inizio</span><span class="pl-c" style="width:58px">Fine</span>${rf?'<span class="pl-c" style="width:46px">Δ</span>':''}<span style="width:16px"></span>`:''}</div>`;
+  let h=`<div class="pl-lh" style="height:${PL_HEAD}px"><span style="width:18px"></span><span style="width:26px"></span><span style="flex:1;min-width:0">Attività</span>${cols?`<span class="pl-c" style="width:50px">Gg</span><span class="pl-c" style="width:112px">Inizio</span><span class="pl-c" style="width:58px">Fine</span>${rf?'<span class="pl-c" style="width:46px">Δ</span>':''}<span style="width:16px"></span>`:''}</div>`;
   rows.forEach(t=>{
     const r=sch.R.get(t.id),sum=!!r.sum,dep=plDepth(by,t),kids=(ix.kids.get(t.id)||[]).length;
     const stI=['○','◐','●'][t.st|0],stC=['var(--label3)','var(--orange)','var(--green)'][t.st|0];
     const rr=rf&&rf.R.get(t.id),dl=rr?plWd(cal,rr.ef,r.ef):null;
     h+=`<div class="pl-r${t.id===PLX.sel?' sel':''}" data-id="${t.id}" style="height:${PL_ROWH}px;box-shadow:inset 4px 0 0 ${PL_COL[plInh(by,t,'c')]||'transparent'}" onclick="plSelect('${t.id}')">
+      <span class="pl-gr pl-tch" style="width:18px" title="Trascina per spostare la riga (anche dentro o fuori da un’altra attività)" onpointerdown="plGripDown(event,'row','${t.id}')" onclick="event.stopPropagation()">⠿</span>
       <span class="pl-stb" style="width:26px;color:${stC}" onclick="event.stopPropagation();plCycleSt('${t.id}')" title="Stato: da fare / in corso / fatta">${stI}</span>
       <span style="flex:1;min-width:0;display:flex;align-items:center;padding-left:${dep*14}px">
         <span class="pl-tg" onclick="event.stopPropagation();${kids?`plToggle('${t.id}')`:''}">${kids?(t.x?'▸':'▾'):''}</span>
-        <input class="pl-n${sum?' sum':''}" id="pl-n-${t.id}" value="${esc(t.n)}" onchange="plSet('${t.id}','n',this.value)" onclick="event.stopPropagation();plSelect('${t.id}')" onkeydown="if(event.key==='Enter')this.blur()">${PLX.sq.has(t.id)?'<span title="Stessa squadra in altre attività nello stesso periodo" style="color:var(--orange);font-size:12px">⚠</span>':''}
+        <input class="pl-n${sum?' sum':''}" id="pl-n-${t.id}" value="${esc(t.n)}" onchange="plSet('${t.id}','n',this.value)" onclick="event.stopPropagation()" onfocus="plSelSoft('${t.id}')" onkeydown="plNameKey(event,'${t.id}')">${t.as?`<span class="pl-as" title="Assegnata a ${esc(t.as)}">${esc(t.as.slice(0,6))}</span>`:''}${PLX.sq.has(t.id)?'<span title="Stessa squadra in altre attività nello stesso periodo" style="color:var(--orange);font-size:12px">⚠</span>':''}
       </span>
       ${cols?`<span class="pl-c" style="width:50px">${sum?`<span class="pl-ro">${plWd(cal,r.es-1,r.ef)}</span>`:`<input type="number" min="0" max="2000" value="${t.d|0}" onclick="event.stopPropagation()" onchange="plSet('${t.id}','d',this.value)">`}</span>
       <span class="pl-c" style="width:112px">${sum?`<span class="pl-ro">${plLg(plIso(r.es))}</span>`:`<input type="date" value="${plIso(r.es)}" onclick="event.stopPropagation()" onchange="plSetStart('${t.id}',this.value)">`}</span>
@@ -4931,7 +5139,7 @@ function plGantt(sch,rf,rows,ix,P){
   if(rf)rf.R.forEach(r=>{if(r.es<lo)lo=r.es;if(r.ef>hi)hi=r.ef;});
   if(today<lo&&lo-today<150)lo=today;
   lo-=3;hi=Math.max(hi,today)+28;PLX.x0=lo;
-  const n=hi-lo+1,W=n*ps,BH=rows.length*PL_ROWH+12,x=dn=>(dn-lo)*ps;
+  const n=hi-lo+1,W=n*ps,BH=rows.length*PL_ROWH+12,x=dn=>(dn-lo)*ps,MK=plMarkMap(P.set),SEL=PLX.mk?[Math.min(PLX.mk.a,PLX.mk.b===null?PLX.mk.a:PLX.mk.b),Math.max(PLX.mk.a,PLX.mk.b===null?PLX.mk.a:PLX.mk.b)]:null;
   // intestazione
   let hd=`<svg width="${W}" height="${PL_HEAD}" style="display:block"><rect width="${W}" height="${PL_HEAD}" fill="var(--card)"/>`;
   let body=`<svg id="pl-svg" width="${W}" height="${BH}" style="display:block;touch-action:pan-x pan-y"><defs><marker id="pl-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8E8E93"/></marker><marker id="pl-arc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#E0483E"/></marker></defs>`;
@@ -4939,12 +5147,16 @@ function plGantt(sch,rf,rows,ix,P){
   for(let d=lo;d<=hi;d++){
     const dt=new Date(d*PL_DAY),dm=dt.getUTCMonth(),dd=dt.getUTCDate(),xx=x(d),wk=plIsWork(cal,d);
     if(!wk)body+=`<rect x="${xx}" y="0" width="${ps}" height="${BH}" fill="rgba(120,120,128,.08)"/>`;
+    const mm=MK.get(d);
+    if(mm){body+=`<rect x="${xx}" y="0" width="${ps}" height="${BH}" fill="${mm.c}" opacity=".24"><title>${esc(mm.n)}</title></rect>`;hd+=`<rect x="${xx}" y="${PL_HEAD-8}" width="${ps}" height="8" fill="${mm.c}"><title>${esc(mm.n)}</title></rect>`;}
+    if(SEL&&d>=SEL[0]&&d<=SEL[1]){body+=`<rect x="${xx}" y="0" width="${ps}" height="${BH}" fill="rgba(0,122,255,.16)"/>`;hd+=`<rect x="${xx}" y="0" width="${ps}" height="${PL_HEAD}" fill="rgba(0,122,255,.22)"/>`;}
     if(dt.getUTCDay()===1)body+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${BH}" stroke="rgba(120,120,128,.14)"/>`;
     if(dm!==m0){m0=dm;hd+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${PL_HEAD}" stroke="rgba(120,120,128,.35)"/><text x="${xx+4}" y="14" font-size="11" font-weight="700" fill="var(--label)">${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][dm]} ${dt.getUTCFullYear()}</text>`;}
     if(ps>=14)hd+=`<text x="${xx+ps/2}" y="36" font-size="10" text-anchor="middle" fill="${wk?'var(--label2)':'var(--label3)'}">${dd}</text>`;
     else if(ps>=7&&dt.getUTCDay()===1)hd+=`<text x="${xx+2}" y="36" font-size="10" fill="var(--label2)">${dd}</text>`;
   }
   hd+=`<line x1="0" y1="${PL_HEAD-.5}" x2="${W}" y2="${PL_HEAD-.5}" stroke="var(--sep)"/>`;
+  for(let d=lo;d<=hi;d++)hd+=`<rect data-role="dh" data-d="${d}" x="${x(d)}" y="14" width="${ps}" height="${PL_HEAD-14}" fill="transparent" style="cursor:pointer"/>`;
   const tx=x(today)+ps/2;
   rows.forEach((t,i)=>{
     const y=i*PL_ROWH;
@@ -4976,7 +5188,7 @@ function plGantt(sch,rf,rows,ix,P){
   const kidsOf=id=>(ix.kids.get(id)||[]).length;
   rows.forEach((t,i)=>{
     const r=R.get(t.id),y=i*PL_ROWH,cy=y+PL_ROWH/2,xa=x(r.es),xb=x(r.ef+1),sum=!!r.sum,ms=!sum&&!(t.d|0);
-    const done=(t.st|0)===2,cr=PLX.crit&&r.crit,uc=PL_COL[plInh(by,t,'c')]||'',col=done?'#34C759':cr?'#E0483E':(uc||'#5E6A7D'),scol=cr?'#E0483E':(uc||'#2B2B30'),sqn=plInh(by,t,'sq');
+    const done=(t.st|0)===2,cr=PLX.crit&&r.crit,uc=PL_COL[plInh(by,t,'c')]||'',col=done?'#34C759':cr?'#E0483E':(uc||'#5E6A7D'),scol=cr?'#E0483E':(uc||'#2B2B30'),sqn=plInh(by,t,'sq'),asn=t.as||'';
     const rr=rf&&rf.R.get(t.id);
     if(rr&&!(rr.es===r.es&&rr.ef===r.ef)){const gx=x(rr.es),gw=Math.max(4,x(rr.ef+1)-gx);body+=`<rect x="${gx}" y="${y+PL_ROWH-8}" width="${gw}" height="4" rx="2" fill="#9AA0A6" opacity=".8"/>`;}
     body+=`<g data-id="${t.id}">`;
@@ -4992,7 +5204,7 @@ function plGantt(sch,rf,rows,ix,P){
     }
     const ex=ms?xa+ps/2+13:xb;
     body+=`<circle class="pl-tch" data-role="lkh" data-id="${t.id}" cx="${ex+8}" cy="${cy}" r="${CO?8:t.id===PLX.sel?5:3.5}" fill="${t.id===PLX.sel?'#007AFF':'#fff'}" stroke="#8E8E93" stroke-width="1.2" style="cursor:crosshair"/>`;
-    body+=`<text x="${ex+18}" y="${cy+4}" font-size="12" fill="var(--label)" style="pointer-events:none">${esc(t.n)}${sqn&&!sum?' · '+esc(sqn):''}${rr&&!(rr.ef===r.ef)?` (${plWd(cal,rr.ef,r.ef)>0?'+':''}${plWd(cal,rr.ef,r.ef)} gg)`:''}</text>`;
+    body+=`<text x="${ex+18}" y="${cy+4}" font-size="12" fill="var(--label)" style="pointer-events:none">${esc(t.n)}${sqn&&!sum?' · '+esc(sqn):''}${asn?' · ➜ '+esc(asn):''}${rr&&!(rr.ef===r.ef)?` (${plWd(cal,rr.ef,r.ef)>0?'+':''}${plWd(cal,rr.ef,r.ef)} gg)`:''}</text>`;
     if(t.dl&&PL_ISO.test(t.dl)){const dx=x(plDn(t.dl)+1);body+=`<path d="M${dx} ${y+3}v${PL_ROWH-6}" stroke="#E0483E" stroke-width="2"/><path d="M${dx} ${y+3}h8l-3 4l3 4h-8z" fill="#E0483E"/>`;}
     body+='</g>';
   });
@@ -5030,8 +5242,12 @@ function plEditor(sch,P,T,ix){
     <label>Scadenza<input class="br-in" type="date" value="${esc(t.dl||'')}" onchange="plSet('${t.id}','dl',this.value)"><span class="pl-sm">Se la sfori la barra diventa rossa</span></label>
     <label>Priorità<select class="br-in" onchange="plSet('${t.id}','pr',this.value)"><option value="1"${t.pr==1?' selected':''}>Alta</option><option value="2"${t.pr==2||!t.pr?' selected':''}>Media</option><option value="3"${t.pr==3?' selected':''}>Bassa</option></select></label>
     <label>Stato<select class="br-in" onchange="plSet('${t.id}','st',this.value)"><option value="0"${!t.st?' selected':''}>Da fare</option><option value="1"${t.st==1?' selected':''}>In corso</option><option value="2"${t.st==2?' selected':''}>Fatta</option></select></label></div>
-    <div class="pl-g2"><label>Squadra<input class="br-in" list="pl-sql" placeholder="${esc(plInh(by,t,'sq')&&!t.sq?plInh(by,t,'sq')+' (ereditata)':'es. Squadra 1')}" value="${esc(t.sq||'')}" onchange="plSet('${t.id}','sq',this.value)"><span class="pl-sm">Chi la esegue. Passa alle sotto-attività; ⚠ se è già impegnata altrove</span><datalist id="pl-sql">${[...new Set(T.map(x=>x.sq).filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></label>
+    <div class="pl-g2"><label>Assegnata a<input class="br-in" list="pl-asl" value="${esc(t.as||'')}" onchange="plSet('${t.id}','as',this.value)"><span class="pl-sm">Chi se ne occupa (es. FZ, un fornitore). Registra i contatti in «Persone e squadre» per scrivergli con un tocco</span><datalist id="pl-asl">${[...new Set([...(P.set.pp||[]).map(x=>x.n),...T.map(x=>x.as)].filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></label>
+    ${t.as?`<div style="font-size:12px;font-weight:600;color:var(--label2)">Sollecita ${esc(t.as)}<div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap"><button type="button" class="rep-btn" onclick="plSol('${t.id}','mail')">✉ Email</button><button type="button" class="rep-btn" onclick="plSol('${t.id}','wa')">💬 WhatsApp</button></div><span class="pl-sm">Apre il messaggio già scritto (cosa serve, entro quando, cosa blocca): lo invii tu. ${t.sl?'Ultimo sollecito: '+esc(plLg(t.sl))+'.':''}</span></div>`:'<div></div>'}</div>
+    <div class="pl-g2"><label>Squadra<input class="br-in" list="pl-sql" placeholder="${esc(plInh(by,t,'sq')&&!t.sq?plInh(by,t,'sq')+' (ereditata)':'es. Squadra 1')}" value="${esc(t.sq||'')}" onchange="plSet('${t.id}','sq',this.value)"><span class="pl-sm">Chi la esegue. Passa alle sotto-attività; ⚠ se è già impegnata altrove</span><datalist id="pl-sql">${[...new Set([...(P.set.sqd||[]).map(x=>x.n),...T.map(x=>x.sq)].filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></label>
     <div style="font-size:12px;font-weight:600;color:var(--label2)">Colore<div class="pl-sw">${PL_COL.map((c,i)=>`<button type="button" class="${(t.c|0)===i?'on':''}" style="background:${c||'transparent'}" onclick="plSet('${t.id}','c',${i})" aria-label="Colore ${i||'nessuno'}">${c?'':'∅'}</button>`).join('')}</div><span class="pl-sm" style="font-weight:400">Passa alle sotto-attività</span></div></div>
+    ${(()=>{const q=plInh(by,t,'sq'),g=(P.set.sqd||[]).find(x=>q&&x.n.trim().toLowerCase()===String(q).trim().toLowerCase());if(!g||!g.m.trim())return '';const m=g.m.split(',').map(z=>z.trim()).filter(Boolean);return `<div class="pl-nfo">Squadra ${esc(g.n)}: <b>${m.length}</b> ${m.length===1?'componente':'componenti'} — ${esc(m.join(', '))}</div>`;})()}
+    ${sum?`<label class="pl-chk" style="margin:6px 0"><input type="checkbox" ${plSeqOn(ix.by,ix.kids,t)?'checked':''} onchange="plSet('${t.id}','sr',this.checked)"> Le fasi si susseguono una dopo l’altra (la durata totale è la somma delle fasi)</label><div class="pl-nfo">Durata complessiva: <b>${plWd(sch.cal,r.es-1,r.ef)}</b> giorni lavorativi</div>`:''}
     ${(SQC=PLX.sq.get(t.id))?`<div class="pl-nfo" style="color:var(--orange)">⚠ Stessa squadra, nello stesso periodo, di: ${esc(SQC.join(', '))}</div>`:''}
     <div class="pl-nfo">Calcolato: ${plLg(plIso(r.es))} → ${plLg(plIso(r.ef))}${r.flt!==undefined?` · margine ${r.flt} gg lavorativi${r.crit?' <b style="color:var(--red)">· critica</b>':''}`:''}${r.late?` · <b style="color:var(--red)">${r.late} gg oltre la scadenza</b>`:''}${r.conf?' · <b style="color:var(--orange)">data bloccata prima dei predecessori</b>':''}</div>
     <label class="pl-nl">Note<textarea class="br-in" rows="2" onchange="plSet('${t.id}','nt',this.value)">${esc(t.nt||'')}</textarea></label>
@@ -5048,8 +5264,15 @@ let PLD=null;
 function plSvgPt(ev){const s=pe('pl-svg').getBoundingClientRect();return {x:ev.clientX-s.left,y:ev.clientY-s.top};}
 function plBind(){
   const g=pe('pl-gwrap');if(!g||g._b)return;g._b=1;
+  g.addEventListener('click',ev=>{
+    const el=ev.target.closest('[data-role="dh"]');if(!el)return;
+    const d=+el.dataset.d,m=PLX.mk;
+    if(!m||m.b!==null)PLX.mk={a:d,b:null};
+    else PLX.mk={a:Math.min(m.a,d),b:Math.max(m.a,d)};
+    plRender(true);
+  });
   g.addEventListener('pointerdown',ev=>{
-    const el=ev.target.closest('[data-role]');if(!el)return;
+    const el=ev.target.closest('[data-role]');if(!el||el.dataset.role==='dh')return;
     const role=el.dataset.role,id=el.dataset.id;
     if(role==='lk'){PLX.sel=id;PLX.hl=id+'|'+el.dataset.f;plRender(true);return;}
     const sch=PLX.sch;if(!sch)return;const r=sch.R.get(id);if(!r)return;
@@ -5123,7 +5346,7 @@ function plSanitize(src){
       const tasks=s.tasks.slice(0,3000).filter(t=>t&&PR_IDOK.test(String(t.id||''))&&!seen.has(t.id)&&seen.add(t.id)).map(t=>({
         id:t.id,p:PR_IDOK.test(String(t.p||''))?t.p:'',n:String(t.n||'').slice(0,160),d:Math.max(0,Math.min(2000,parseInt(t.d,10)||0)),
         s:iso(t.s),fx:!!t.fx&&!!iso(t.s),dl:iso(t.dl),pr:Math.max(1,Math.min(3,parseInt(t.pr,10)||2)),st:Math.max(0,Math.min(2,parseInt(t.st,10)||0)),
-        nt:String(t.nt||'').slice(0,1000),x:!!t.x,c:Math.max(0,Math.min(6,parseInt(t.c,10)||0)),sq:String(t.sq||'').slice(0,40),
+        nt:String(t.nt||'').slice(0,1000),x:!!t.x,c:Math.max(0,Math.min(6,parseInt(t.c,10)||0)),sq:String(t.sq||'').slice(0,40),as:String(t.as||'').slice(0,40),sl:iso(t.sl),...(t.sr===undefined?{}:{sr:!!t.sr}),
         lk:(Array.isArray(t.lk)?t.lk:[]).slice(0,60).filter(l=>l&&PR_IDOK.test(String(l.f||''))).map(l=>({f:l.f,ty:['FS','SS','FF'].includes(l.ty)?l.ty:'FS',lag:Math.max(-365,Math.min(365,parseInt(l.lag,10)||0))}))
       }));
       return {id:s.id,n:String(s.n||'Piano').slice(0,60),tasks};
@@ -5131,7 +5354,11 @@ function plSanitize(src){
     if(!sc.length)return;
     const st=p.set||{};
     out[String(ck).slice(0,120)]={id:String(p.id||ck).slice(0,60),n:String(p.n||'').slice(0,120),u:+p.u||0,cur:sc.some(s=>s.id===p.cur)?p.cur:sc[0].id,ref:sc.some(s=>s.id===p.ref)?p.ref:'',
-      set:{start:iso(st.start)||prToday(),sat:!!st.sat,off:(Array.isArray(st.off)?st.off:[]).slice(0,60).filter(o=>o&&iso(o.a)&&iso(o.b)).map(o=>({a:o.a,b:o.b,n:String(o.n||'').slice(0,60)}))},sc};
+      set:{start:iso(st.start)||prToday(),sat:!!st.sat,off:(Array.isArray(st.off)?st.off:[]).slice(0,400).filter(o=>o&&iso(o.a)&&iso(o.b)).map(o=>({a:o.a,b:o.b,k:PR_IDOK.test(String(o.k||''))?o.k:'',n:String(o.n||'').slice(0,60)})),
+        ty:(Array.isArray(st.ty)?st.ty:[]).slice(0,12).filter(x=>x&&PR_IDOK.test(String(x.id||''))).map(x=>({id:x.id,n:String(x.n||'').slice(0,30)||'Altro',c:/^#[0-9a-fA-F]{6}$/.test(String(x.c))?String(x.c):'#8E8E93',b:x.b!==false})),
+        pp:(Array.isArray(st.pp)?st.pp:[]).slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({n:String(x.n||'').slice(0,40),em:/^[^\s@<>"']{1,60}@[^\s@<>"']{1,60}\.[^\s@<>"']{2,20}$/.test(String(x.em||''))?String(x.em):'',tel:/^[0-9+ ()\-]{5,30}$/.test(String(x.tel||''))?String(x.tel):''})),
+        sqd:(Array.isArray(st.sqd)?st.sqd:[]).slice(0,30).filter(x=>x&&typeof x==='object').map(x=>({n:String(x.n||'').slice(0,40),m:String(x.m||'').slice(0,200)}))},
+      ib:(Array.isArray(p.ib)?p.ib:[]).slice(0,200).filter(x=>x&&PR_IDOK.test(String(x.id||''))).map(x=>({id:x.id,n:String(x.n||'').slice(0,160)})),sc};
   });
   return out;
 }
