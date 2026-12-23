@@ -296,6 +296,7 @@ textarea.br-in{resize:vertical;min-height:44px}
 .pl-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:8px}
 .pl-g2 label{font-size:12px;font-weight:600;color:var(--label2)}
 .pl-g2 label .br-in,.pl-g2 label select{display:block;width:100%;margin-top:3px}
+.pl-sw{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.pl-sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--sep);color:var(--label2);font-size:12px;padding:0;cursor:pointer}.pl-sw button.on{border-color:var(--label);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--label)}
 .pl-chk{display:flex!important;align-items:center;gap:6px;align-self:end}.pl-chk input{width:auto!important;margin:0!important}
 .pl-nl{display:block;margin-top:8px;font-size:12px;font-weight:600;color:var(--label2)}.pl-nl .br-in{display:block;width:100%;margin-top:3px}
 .pl-nfo{font-size:13px;color:var(--label2);margin:4px 0}
@@ -4631,6 +4632,8 @@ function plSet(id,f,v){
     else if(f==='dl')t.dl=PL_ISO.test(v)?v:'';
     else if(f==='pr')t.pr=Math.max(1,Math.min(3,parseInt(v,10)||2));
     else if(f==='nt')t.nt=String(v).slice(0,1000);
+    else if(f==='c')t.c=Math.max(0,Math.min(PL_COL.length-1,parseInt(v,10)||0));
+    else if(f==='sq')t.sq=String(v).trim().slice(0,40);
     else if(f==='fx')t.fx=!!v&&!!t.s;
     else if(f==='st'){
       const n=Math.max(0,Math.min(2,parseInt(v,10)||0));
@@ -4797,13 +4800,14 @@ function plRender(keep){
   const sch=plSchedule(T,P.set);PLX.sch=sch;
   const rs=P.ref&&P.sc.find(s=>s.id===P.ref),rf=rs?plSchedule(rs.tasks,P.set):null;PLX.rf=rf;
   const rows=plVisible(T),ix=plIndex(T),by=ix.by;
-  const cal=sch.cal,ps=PLX.ps;
+  const cal=sch.cal,ps=PLX.ps;PLX.sq=plSqConf(T,sch.R,ix);
   // sintesi
   const late=[...sch.R.values()].filter(r=>r.late).length,crit=T.filter(t=>sch.R.get(t.id)&&sch.R.get(t.id).crit&&!(ix.kids.get(t.id)||[]).length).length;
   let info=T.length?`<b>Fine lavori: ${plLg(plIso(sch.pe))}</b>`:'';
   if(rf&&rs){const d=plWd(cal,rf.pe,sch.pe);info+=` · rispetto a «${esc(rs.n)}»: <b style="color:${d>0?'var(--red)':d<0?'var(--green)':'inherit'}">${d>0?'+':''}${d} gg lavorativi</b>`;}
   if(late)info+=` · <span style="color:var(--red)">${late} oltre la scadenza</span>`;
   if(crit)info+=` · ${crit} sul percorso critico`;
+  if(PLX.sq.size)info+=` · <span style="color:var(--orange)">⚠ ${PLX.sq.size} attività con squadra sovrapposta</span>`;
   if(sch.cyc)info+=' · <span style="color:var(--red)">⚠ giro nei collegamenti</span>';
   pe('pl-info').innerHTML=info;
   // tabella (sinistra)
@@ -4814,11 +4818,11 @@ function plRender(keep){
     const r=sch.R.get(t.id),sum=!!r.sum,dep=plDepth(by,t),kids=(ix.kids.get(t.id)||[]).length;
     const stI=['○','◐','●'][t.st|0],stC=['var(--label3)','var(--orange)','var(--green)'][t.st|0];
     const rr=rf&&rf.R.get(t.id),dl=rr?plWd(cal,rr.ef,r.ef):null;
-    h+=`<div class="pl-r${t.id===PLX.sel?' sel':''}" data-id="${t.id}" style="height:${PL_ROWH}px" onclick="plSelect('${t.id}')">
+    h+=`<div class="pl-r${t.id===PLX.sel?' sel':''}" data-id="${t.id}" style="height:${PL_ROWH}px;box-shadow:inset 4px 0 0 ${PL_COL[plInh(by,t,'c')]||'transparent'}" onclick="plSelect('${t.id}')">
       <span class="pl-stb" style="width:26px;color:${stC}" onclick="event.stopPropagation();plCycleSt('${t.id}')" title="Stato: da fare / in corso / fatta">${stI}</span>
       <span style="flex:1;min-width:0;display:flex;align-items:center;padding-left:${dep*14}px">
         <span class="pl-tg" onclick="event.stopPropagation();${kids?`plToggle('${t.id}')`:''}">${kids?(t.x?'▸':'▾'):''}</span>
-        <input class="pl-n${sum?' sum':''}" id="pl-n-${t.id}" value="${esc(t.n)}" onchange="plSet('${t.id}','n',this.value)" onclick="event.stopPropagation();plSelect('${t.id}')" onkeydown="if(event.key==='Enter')this.blur()">
+        <input class="pl-n${sum?' sum':''}" id="pl-n-${t.id}" value="${esc(t.n)}" onchange="plSet('${t.id}','n',this.value)" onclick="event.stopPropagation();plSelect('${t.id}')" onkeydown="if(event.key==='Enter')this.blur()">${PLX.sq.has(t.id)?'<span title="Stessa squadra in altre attività nello stesso periodo" style="color:var(--orange);font-size:12px">⚠</span>':''}
       </span>
       ${cols?`<span class="pl-c" style="width:50px">${sum?`<span class="pl-ro">${plWd(cal,r.es-1,r.ef)}</span>`:`<input type="number" min="0" max="2000" value="${t.d|0}" onclick="event.stopPropagation()" onchange="plSet('${t.id}','d',this.value)">`}</span>
       <span class="pl-c" style="width:112px">${sum?`<span class="pl-ro">${plLg(plIso(r.es))}</span>`:`<input type="date" value="${plIso(r.es)}" onclick="event.stopPropagation()" onchange="plSetStart('${t.id}',this.value)">`}</span>
@@ -4835,8 +4839,20 @@ function plRender(keep){
   if(box){box.scrollLeft=sl;box.scrollTop=st;}
   if(PLX.focus){const f=pe('pl-n-'+PLX.focus);PLX.focus='';if(f){f.focus();f.select();}}
 }
+// colore e squadra: ereditati dall'attività principale se non impostati sulla singola
+const PL_COL=['','#3478F6','#1BA5A5','#8E5CD9','#E8892B','#D6409F','#8A6A47'];
+function plInh(by,t,f){let q=t,g=0;while(q&&g++<60){if(q[f])return q[f];q=q.p?by.get(q.p):null;}return f==='c'?0:'';}
+// squadre: attività (senza sotto-attività, non fatte) con la stessa squadra nello stesso periodo
+function plSqConf(T,R,ix){
+  const by=ix.by,g=new Map(),out=new Map();
+  T.forEach(t=>{if((ix.kids.get(t.id)||[]).length||(t.st|0)===2||!(t.d|0))return;const sq=String(plInh(by,t,'sq')).toLowerCase();if(!sq)return;(g.get(sq)||g.set(sq,[]).get(sq)).push(t);});
+  g.forEach(a=>{for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+    const x=R.get(a[i].id),y=R.get(a[j].id);if(!x||!y||x.es>y.ef||y.es>x.ef)continue;
+    (out.get(a[i].id)||out.set(a[i].id,[]).get(a[i].id)).push(a[j].n);(out.get(a[j].id)||out.set(a[j].id,[]).get(a[j].id)).push(a[i].n);}});
+  return out;
+}
 function plGantt(sch,rf,rows,ix,P){
-  const R=sch.R,ps=PLX.ps,cal=sch.cal,by=ix.by;
+  const R=sch.R,ps=PLX.ps,cal=sch.cal,by=ix.by,SQ=PLX.sq||new Map();
   let lo=sch.P0,hi=sch.pe;const today=plDn(prToday());
   rows.forEach(t=>{const r=R.get(t.id);if(r.es<lo)lo=r.es;if(r.ef>hi)hi=r.ef;if(t.dl&&PL_ISO.test(t.dl))hi=Math.max(hi,plDn(t.dl));});
   if(rf)rf.R.forEach(r=>{if(r.es<lo)lo=r.es;if(r.ef>hi)hi=r.ef;});
@@ -4887,23 +4903,23 @@ function plGantt(sch,rf,rows,ix,P){
   const kidsOf=id=>(ix.kids.get(id)||[]).length;
   rows.forEach((t,i)=>{
     const r=R.get(t.id),y=i*PL_ROWH,cy=y+PL_ROWH/2,xa=x(r.es),xb=x(r.ef+1),sum=!!r.sum,ms=!sum&&!(t.d|0);
-    const done=(t.st|0)===2,cr=PLX.crit&&r.crit,col=done?'#34C759':cr?'#E0483E':'#5E6A7D';
+    const done=(t.st|0)===2,cr=PLX.crit&&r.crit,uc=PL_COL[plInh(by,t,'c')]||'',col=done?'#34C759':cr?'#E0483E':(uc||'#5E6A7D'),scol=cr?'#E0483E':(uc||'#2B2B30'),sqn=plInh(by,t,'sq');
     const rr=rf&&rf.R.get(t.id);
     if(rr&&!(rr.es===r.es&&rr.ef===r.ef)){const gx=x(rr.es),gw=Math.max(4,x(rr.ef+1)-gx);body+=`<rect x="${gx}" y="${y+PL_ROWH-8}" width="${gw}" height="4" rx="2" fill="#9AA0A6" opacity=".8"/>`;}
     body+=`<g data-id="${t.id}">`;
     if(sum){
-      body+=`<g data-role="bar" data-id="${t.id}" style="cursor:grab"><rect x="${xa}" y="${cy-5}" width="${Math.max(ps,xb-xa)}" height="7" fill="#2B2B30" rx="1.5"/><path d="M${xa} ${cy-5}v13l6-7zM${xb} ${cy-5}v13l-6-7z" fill="#2B2B30"/></g>`;
+      body+=`<g data-role="bar" data-id="${t.id}" style="cursor:grab"><rect x="${xa}" y="${cy-5}" width="${Math.max(ps,xb-xa)}" height="7" fill="${scol}" rx="1.5"/><path d="M${xa} ${cy-5}v13l6-7zM${xb} ${cy-5}v13l-6-7z" fill="${scol}"/></g>`;
     }else if(ms){
       const mx=xa+ps/2;
       body+=`<g data-role="bar" data-id="${t.id}" style="cursor:grab"><path d="M${mx} ${cy-9}l9 9l-9 9l-9-9z" fill="${done?'#34C759':cr?'#E0483E':'#2B2B30'}"/></g>`;
     }else{
       const w=Math.max(ps,xb-xa);
-      body+=`<g data-role="bar" data-id="${t.id}" style="cursor:grab"><rect x="${xa}" y="${cy-9}" width="${w}" height="18" rx="4" fill="${col}" opacity="${done?.55:1}" ${r.late?'stroke="#E0483E" stroke-width="2"':(t.st|0)===1?'stroke="#FF9500" stroke-width="2"':''}/>${t.fx?`<text x="${xa+4}" y="${cy+4}" font-size="10" fill="#fff">🔒</text>`:''}${r.conf?`<text x="${xa+w-12}" y="${cy+4}" font-size="11" fill="#fff">⚠</text>`:''}</g>
+      body+=`<g data-role="bar" data-id="${t.id}" style="cursor:grab"><rect x="${xa}" y="${cy-9}" width="${w}" height="18" rx="4" fill="${col}" opacity="${done?.55:1}" ${r.late?'stroke="#E0483E" stroke-width="2"':(t.st|0)===1?'stroke="#FF9500" stroke-width="2"':''}/>${t.fx?`<text x="${xa+4}" y="${cy+4}" font-size="10" fill="#fff">🔒</text>`:''}${r.conf||SQ.has(t.id)?`<text x="${xa+w-12}" y="${cy+4}" font-size="11" fill="#fff">⚠</text>`:''}</g>
         <rect data-role="rs" data-id="${t.id}" x="${xa+w-6}" y="${cy-9}" width="8" height="18" fill="transparent" style="cursor:ew-resize"/>`;
     }
     const ex=ms?xa+ps/2+13:xb;
     body+=`<circle data-role="lkh" data-id="${t.id}" cx="${ex+8}" cy="${cy}" r="${t.id===PLX.sel?5:3.5}" fill="${t.id===PLX.sel?'#007AFF':'#fff'}" stroke="#8E8E93" stroke-width="1.2" style="cursor:crosshair"/>`;
-    body+=`<text x="${ex+18}" y="${cy+4}" font-size="12" fill="var(--label)" style="pointer-events:none">${esc(t.n)}${rr&&!(rr.ef===r.ef)?` (${plWd(cal,rr.ef,r.ef)>0?'+':''}${plWd(cal,rr.ef,r.ef)} gg)`:''}</text>`;
+    body+=`<text x="${ex+18}" y="${cy+4}" font-size="12" fill="var(--label)" style="pointer-events:none">${esc(t.n)}${sqn&&!sum?' · '+esc(sqn):''}${rr&&!(rr.ef===r.ef)?` (${plWd(cal,rr.ef,r.ef)>0?'+':''}${plWd(cal,rr.ef,r.ef)} gg)`:''}</text>`;
     if(t.dl&&PL_ISO.test(t.dl)){const dx=x(plDn(t.dl)+1);body+=`<path d="M${dx} ${y+3}v${PL_ROWH-6}" stroke="#E0483E" stroke-width="2"/><path d="M${dx} ${y+3}h8l-3 4l3 4h-8z" fill="#E0483E"/>`;}
     body+='</g>';
   });
@@ -4911,6 +4927,7 @@ function plGantt(sch,rf,rows,ix,P){
   pe('pl-gwrap').innerHTML='<div class="pl-gh">'+hd+'</div>'+body;
 }
 function plEditor(sch,P,T,ix){
+  let SQC;
   const el=pe('pl-ed'),t=T.find(x=>x.id===PLX.sel);
   if(!t){el.innerHTML='<div class="pl-hint">Tocca un’attività per modificarla. Trascina una barra per spostarla, il bordo destro per cambiarne la durata, il pallino a destra su un’altra barra per collegarla.</div>';return;}
   const r=sch.R.get(t.id),by=ix.by,sum=!!r.sum;
@@ -4930,6 +4947,9 @@ function plEditor(sch,P,T,ix){
     <label>Scadenza<input class="br-in" type="date" value="${esc(t.dl||'')}" onchange="plSet('${t.id}','dl',this.value)"></label>
     <label>Priorità<select class="br-in" onchange="plSet('${t.id}','pr',this.value)"><option value="1"${t.pr==1?' selected':''}>Alta</option><option value="2"${t.pr==2||!t.pr?' selected':''}>Media</option><option value="3"${t.pr==3?' selected':''}>Bassa</option></select></label>
     <label>Stato<select class="br-in" onchange="plSet('${t.id}','st',this.value)"><option value="0"${!t.st?' selected':''}>Da fare</option><option value="1"${t.st==1?' selected':''}>In corso</option><option value="2"${t.st==2?' selected':''}>Fatta</option></select></label></div>
+    <div class="pl-g2"><label>Squadra<input class="br-in" list="pl-sql" placeholder="${esc(plInh(by,t,'sq')&&!t.sq?plInh(by,t,'sq')+' (ereditata)':'es. Squadra 1')}" value="${esc(t.sq||'')}" onchange="plSet('${t.id}','sq',this.value)"><datalist id="pl-sql">${[...new Set(T.map(x=>x.sq).filter(Boolean))].map(q=>`<option value="${esc(q)}">`).join('')}</datalist></label>
+    <div style="font-size:12px;font-weight:600;color:var(--label2)">Colore<div class="pl-sw">${PL_COL.map((c,i)=>`<button type="button" class="${(t.c|0)===i?'on':''}" style="background:${c||'transparent'}" onclick="plSet('${t.id}','c',${i})" aria-label="Colore ${i||'nessuno'}">${c?'':'∅'}</button>`).join('')}</div></div></div>
+    ${(SQC=PLX.sq.get(t.id))?`<div class="pl-nfo" style="color:var(--orange)">⚠ Stessa squadra, nello stesso periodo, di: ${esc(SQC.join(', '))}</div>`:''}
     <div class="pl-nfo">Calcolato: ${plLg(plIso(r.es))} → ${plLg(plIso(r.ef))}${r.flt!==undefined?` · margine ${r.flt} gg lavorativi${r.crit?' <b style="color:var(--red)">· critica</b>':''}`:''}${r.late?` · <b style="color:var(--red)">${r.late} gg oltre la scadenza</b>`:''}${r.conf?' · <b style="color:var(--orange)">data bloccata prima dei predecessori</b>':''}</div>
     <label class="pl-nl">Note<textarea class="br-in" rows="2" onchange="plSet('${t.id}','nt',this.value)">${esc(t.nt||'')}</textarea></label>
     <div class="pl-sub">Viene dopo (predecessori)</div>
@@ -5019,7 +5039,7 @@ function plSanitize(src){
       const tasks=s.tasks.slice(0,3000).filter(t=>t&&PR_IDOK.test(String(t.id||''))&&!seen.has(t.id)&&seen.add(t.id)).map(t=>({
         id:t.id,p:PR_IDOK.test(String(t.p||''))?t.p:'',n:String(t.n||'').slice(0,160),d:Math.max(0,Math.min(2000,parseInt(t.d,10)||0)),
         s:iso(t.s),fx:!!t.fx&&!!iso(t.s),dl:iso(t.dl),pr:Math.max(1,Math.min(3,parseInt(t.pr,10)||2)),st:Math.max(0,Math.min(2,parseInt(t.st,10)||0)),
-        nt:String(t.nt||'').slice(0,1000),x:!!t.x,
+        nt:String(t.nt||'').slice(0,1000),x:!!t.x,c:Math.max(0,Math.min(6,parseInt(t.c,10)||0)),sq:String(t.sq||'').slice(0,40),
         lk:(Array.isArray(t.lk)?t.lk:[]).slice(0,60).filter(l=>l&&PR_IDOK.test(String(l.f||''))).map(l=>({f:l.f,ty:['FS','SS','FF'].includes(l.ty)?l.ty:'FS',lag:Math.max(-365,Math.min(365,parseInt(l.lag,10)||0))}))
       }));
       return {id:s.id,n:String(s.n||'Piano').slice(0,60),tasks};
