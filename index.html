@@ -272,11 +272,32 @@ textarea.br-in{resize:vertical;min-height:44px}
 .br-x{background:none;border:none;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;padding:4px 0}
 .br-h{display:flex;justify-content:space-between;align-items:center}
 @media print{.nav,.tabs,.btn-row,.sc-btns,.sco-na,.toggle-desc,.desc-grid{display:none!important}.pane{display:block!important}#pane-giornaliera,#pane-presenze,#pane-settimanale,#pane-quindicinale,#pane-mensile,#pane-report,#pane-storico{display:none!important}#pane-sopralluogo{display:block!important;padding:0}body{font-size:12px}}
-@media(max-width:600px){.score-num{font-size:62px}.tab{min-width:58px}.tab-lbl{font-size:8.5px}.bar-lbl{width:64px}.sco .l{display:none}}
+@media(max-width:600px){.score-num{font-size:62px}.tab{min-width:52px}.tab-lbl{font-size:8.5px}.bar-lbl{width:64px}.sco .l{display:none}}
 
-#pane-piano{max-width:1500px}
-.pl-info{padding:10px 14px;font-size:14px;line-height:1.5;border-bottom:.5px solid var(--sep)}
-#pl-box{overflow:auto;max-height:68vh;position:relative}
+#pane-piano{max-width:1700px;padding:6px 10px 52px}
+#pane-piano .card{margin-bottom:6px}
+#pane-piano>.sec-lbl{display:none}
+.pl-cant{padding:0!important}.pl-cant .form-row{padding:4px 12px;min-height:0}
+.pl-tb{padding:5px 8px!important}.pl-tb .pl-bar{gap:4px}
+.pl-tb .rep-btn{padding:3px 9px;font-size:12px;border-width:1px;border-radius:13px;line-height:1.35}
+.pl-tb .pl-bar select{font-size:12px;padding:3px 6px;border-radius:8px;border-width:1px}
+.pl-tb .sep{height:16px;margin:0 2px}
+@media(pointer:coarse){.pl-tb .rep-btn{padding:6px 11px}.pl-tb .pl-bar select{padding:6px 8px}}
+#pl-cn,#pl-sob{display:none}
+#pl-cn{font-size:13px;margin-right:4px}
+#pl-help{position:fixed;left:50%;top:5vh;transform:translateX(-50%);width:min(740px,94vw);max-height:90vh;overflow:auto;z-index:600;box-shadow:0 12px 60px rgba(0,0,0,.4)}
+#pane-piano.pl-full{position:fixed;inset:0;z-index:250;max-width:none;margin:0;padding:6px 8px;background:var(--bg);overflow:hidden;flex-direction:column}
+#pane-piano.pl-full.active{display:flex!important}
+.pl-full .sec-lbl,.pl-full .pl-cant,.pl-full #pl-msg{display:none}
+.pl-full #pl-cn,.pl-full #pl-sob{display:inline-block}
+.pl-full #pl-main{flex:1;min-height:0;flex-direction:column}
+.pl-full #pl-main[style*="block"]{display:flex!important}
+.pl-full .pl-dg{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0!important}
+.pl-full #pl-box{flex:1;min-height:0;max-height:none}
+.pl-full #pl-side{display:none;position:absolute;right:12px;top:58px;bottom:12px;width:min(420px,94vw);overflow:auto;z-index:20;background:var(--bg);border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.3);padding:8px}
+.pl-full.pl-so #pl-side{display:flex;flex-direction:column}.pl-full #pl-ed{order:-1}
+.pl-info{padding:5px 12px;font-size:13px;line-height:1.4;border-bottom:.5px solid var(--sep)}
+#pl-box{overflow:auto;max-height:70vh;position:relative}
 .pl-flex{display:flex;min-width:max-content}
 #pl-left{position:sticky;left:0;z-index:5;background:var(--card);flex:none;border-right:.5px solid var(--sep)}
 .pl-lh{position:sticky;top:0;z-index:6;display:flex;align-items:flex-end;padding:0 4px 6px;font-size:11px;font-weight:700;color:var(--label2);background:var(--card);border-bottom:.5px solid var(--sep);box-sizing:border-box}
@@ -544,11 +565,12 @@ textarea.br-in{resize:vertical;min-height:44px}
 
 <div class="pane" id="pane-piano">
   <div class="sec-lbl">Pianificazione della commessa</div>
-  <div class="card"><div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="pl-cant" list="dl-cantieri" placeholder="Nome / indirizzo" autocomplete="off" onchange="plCtx()"></div></div>
+  <div class="card pl-cant"><div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="pl-cant" list="dl-cantieri" placeholder="Nome / indirizzo" autocomplete="off" onchange="plCtx()"></div></div>
   <div class="pr-alert warn" id="pl-msg">Inserisci il nome del cantiere: ogni cantiere ha il suo piano.</div>
   <div id="pl-main" style="display:none">
     <div class="pr-alert warn" id="pl-drv" style="display:none;margin:0 0 10px"></div>
     <div class="card" id="pl-help" style="display:none;padding:14px 16px"><div class="pl-gd">
+      <button class="rep-btn" style="float:right;position:sticky;top:0" onclick="plHelp()">✕ Chiudi</button>
       <h3>Come funziona il Piano</h3>
       <p>Il Piano è la tua lavagna per organizzare la commessa. Scrivi le cose da fare, dici <b>quanto durano</b> e <b>in che ordine</b> vanno fatte: l’app calcola da sola le date e disegna le barre (il «diagramma di Gantt»). Se qualcosa cambia, correggi un dato e tutte le date si aggiornano. Salta domeniche, festività e giorni di chiusura.</p>
       <h4>Per iniziare (4 passi)</h4>
@@ -567,7 +589,8 @@ textarea.br-in{resize:vertical;min-height:44px}
       <li><b>Duplica</b>: copia l’attività con tutte le sue fasi e i collegamenti (comodo per Edificio B e C). <b>Elimina</b>: la cancella.</li>
       <li><b>↶ Annulla / ↷ Ripristina</b>: torni indietro o avanti, fino a 100 passi. Niente è definitivo.</li>
       <li><b>− ＋</b>: zoom del diagramma. <b>Oggi</b>: ti porta alla data di oggi. <b>Tabella ridotta/completa</b>: nasconde o mostra le colonne di durata, inizio e fine.</li>
-      <li><b>Percorso critico</b>: colora di rosso le attività che, se ritardano, spostano la fine dei lavori. Le altre hanno un po’ di margine.</li></ul>
+      <li><b>↕ Righe</b>: cambia l’altezza delle righe (compatta = più attività visibili insieme). <b>⤢ Schermo intero</b>: il diagramma occupa tutto lo schermo (Esc per uscire); in quella modalità <b>☰ Dettagli</b> apre il pannello laterale con i dettagli dell’attività selezionata, la raccolta e le impostazioni (si apre anche con un doppio tocco su una riga o una barra).</li>
+      <li><b>Critico</b> (percorso critico): colora di rosso le attività che, se ritardano, spostano la fine dei lavori. Le altre hanno un po’ di margine.</li></ul>
       <h4>Il pannello sotto il diagramma (tocca un’attività)</h4>
       <ul><li><b>Durata</b>: giorni di lavoro necessari (0 = traguardo).</li><li><b>Non prima del</b>: l’attività non può iniziare prima di questa data (es. arrivo del materiale). Non blocca niente: sposta solo l’inizio in avanti. <b>Blocca questa data</b> la fissa e ignora le attività precedenti (appare un 🔒; se è prima del dovuto, ⚠).</li><li><b>Scadenza</b>: la data entro cui deve finire. Se la sfori la barra diventa rossa.</li><li><b>Priorità</b> (pallino a destra nella tabella) e <b>Stato</b> (○ da fare, ◐ in corso, ● fatta: tocca il simbolo a sinistra del nome per cambiarlo).</li><li><b>Assegnata a</b>: la persona o la ditta responsabile (es. FZ, un fornitore di spessori). Se è registrata in <i>Persone e squadre</i> con email e telefono, i pulsanti <b>✉ Email</b> e <b>💬 WhatsApp</b> aprono un messaggio già scritto (cosa serve, entro quando, cosa blocca): lo controlli e lo invii tu. L’app non invia nulla da sola.</li><li><b>Durata complessiva</b> (sulle attività con sotto-attività): con «le fasi si susseguono» la durata è la somma delle fasi e si aggiorna man mano che le compili.</li><li><b>Squadra</b>: scrivi chi la esegue. In <i>Persone e squadre</i> puoi indicare i componenti. Passa alle sotto-attività. Se la stessa squadra è in due attività negli stessi giorni compare ⚠.</li><li><b>Colore</b>: distingue gli edifici sul diagramma. Passa alle sotto-attività.</li><li><b>Viene dopo (predecessori)</b>: da quali attività dipende. Il tipo dice <i>quando</i>: <b>Fine→Inizio</b> = parte quando l’altra è finita (il caso normale); <b>Inizio→Inizio</b> = parte insieme all’altra; <b>Fine→Fine</b> = finisce insieme all’altra. Il numero accanto è un ritardo (+) o un anticipo (−) in giorni lavorativi, es. +3 per l’asciugatura del massetto.</li><li><b>Interrompi / sposta la squadra</b>: vedi sotto.</li></ul>
       <h4>Interrompi: quando un’attività si ferma e la squadra va altrove</h4>
@@ -579,48 +602,49 @@ textarea.br-in{resize:vertical;min-height:44px}
       <p style="color:var(--label2)">Il Piano si salva da solo sul dispositivo e nel backup su Drive insieme al resto dell’app. Funziona meglio da iPad o da Mac.</p>
       <button class="rep-btn" onclick="plHelp()">Chiudi la guida</button>
     </div></div>
-    <div class="card" style="padding:12px 14px">
-      <div class="pl-bar">
-        <select id="pl-sc" onchange="plScGo(this.value)" aria-label="Scenario"></select>
-        <button class="rep-btn" onclick="plScNew(true)" title="Salva una copia del piano attuale, senza cambiare scenario">Salva versione</button>
-        <button class="rep-btn" onclick="plScNew(false)" title="Copia il piano in un nuovo scenario su cui lavorare">Nuovo scenario</button>
-        <button class="rep-btn" onclick="plScRen()" title="Cambia il nome dello scenario scelto">Rinomina</button>
-        <button class="rep-btn" onclick="plScDel()" title="Cancella lo scenario scelto (non si può annullare)">Elimina</button>
-        <span class="sep"></span>
-        <span style="font-size:13px;color:var(--label2)">Confronta con</span><select id="pl-rf" onchange="plRef(this.value)" aria-label="Confronta con"></select>
-      </div>
-    </div>
-    <div class="card" style="padding:10px 14px">
-      <div class="pl-bar">
-        <button class="rep-btn" onclick="plHelp()" id="pl-hb" title="Spiegazione di tutti i pulsanti">❓ Guida</button>
-        <button class="rep-btn" onclick="plAddTask('sib')" title="Aggiunge una nuova attività sotto quella selezionata">＋ Attività</button>
-        <button class="rep-btn" onclick="plAddTask('child')" title="Aggiunge una fase dentro l’attività selezionata (es. «Fondazioni» dentro «Edificio A»)">＋ Sotto-attività</button>
-        <button class="rep-btn" onclick="plAddTask('ms')" title="Aggiunge una scadenza-traguardo senza durata (es. «Consegna chiavi»)">◆ Milestone</button>
-        <span class="sep"></span>
-        <button class="rep-btn" onclick="plStruct('out')" title="Porta al livello superiore">⇤</button>
-        <button class="rep-btn" onclick="plStruct('in')" title="Rendi sotto-attività della precedente">⇥</button>
-        <button class="rep-btn" onclick="plStruct('up')" title="Sposta su">↑</button>
-        <button class="rep-btn" onclick="plStruct('down')" title="Sposta giù">↓</button>
-        <button class="rep-btn" onclick="plDup()" title="Copia l’attività selezionata con tutto quello che contiene (utile per Edificio B, C…)">Duplica</button>
-        <button class="rep-btn" onclick="plStruct('del')" title="Cancella l’attività selezionata e le sue sotto-attività (si può annullare)">Elimina</button>
-        <span class="sep"></span>
-        <button class="rep-btn" id="pl-undo" onclick="plUndo()" title="Torna indietro di un passo">↶ Annulla</button>
-        <button class="rep-btn" id="pl-redo" onclick="plRedo()" title="Rifà il passo che hai appena annullato">↷ Ripristina</button>
-        <span class="sep"></span>
-        <button class="rep-btn" onclick="plZoom(-1)" aria-label="Riduci" title="Vista più ampia (vedi più mesi)">−</button>
-        <button class="rep-btn" onclick="plZoom(1)" aria-label="Ingrandisci" title="Vista più ravvicinata (vedi i singoli giorni)">＋</button>
-        <button class="rep-btn" onclick="plToday()" title="Porta il diagramma sulla data di oggi">Oggi</button>
-        <button class="rep-btn" id="pl-cols" onclick="plCols()" title="Mostra o nasconde le colonne con durata, inizio e fine">Tabella ridotta</button>
-        <button class="rep-btn" id="pl-crit" onclick="plCrit()" title="Evidenzia in rosso le attività che, se slittano, spostano la fine lavori">Percorso critico</button>
-      </div>
-    </div>
-    <div class="card" style="padding:0">
+    <div class="card pl-tb"><div class="pl-bar">
+      <b id="pl-cn"></b>
+      <button class="rep-btn" onclick="plHelp()" id="pl-hb" title="Spiegazione di tutti i pulsanti">❓ Guida</button>
+      <span class="sep"></span>
+      <button class="rep-btn" onclick="plAddTask('sib')" title="Aggiunge una nuova attività sotto quella selezionata">＋ Attività</button>
+      <button class="rep-btn" onclick="plAddTask('child')" title="Aggiunge una fase dentro l’attività selezionata (es. «Fondazioni» dentro «Edificio A»)">＋ Sotto-attività</button>
+      <button class="rep-btn" onclick="plAddTask('ms')" title="Aggiunge una scadenza-traguardo senza durata (es. «Consegna chiavi»)">◆ Milestone</button>
+      <span class="sep"></span>
+      <button class="rep-btn" onclick="plStruct('out')" title="Porta al livello superiore">⇤</button>
+      <button class="rep-btn" onclick="plStruct('in')" title="Rendi sotto-attività della precedente">⇥</button>
+      <button class="rep-btn" onclick="plStruct('up')" title="Sposta su">↑</button>
+      <button class="rep-btn" onclick="plStruct('down')" title="Sposta giù">↓</button>
+      <button class="rep-btn" onclick="plDup()" title="Copia l’attività selezionata con tutto quello che contiene (utile per Edificio B, C…)">Duplica</button>
+      <button class="rep-btn" onclick="plStruct('del')" title="Cancella l’attività selezionata e le sue sotto-attività (si può annullare)">Elimina</button>
+      <span class="sep"></span>
+      <button class="rep-btn" id="pl-undo" onclick="plUndo()" title="Torna indietro di un passo">↶</button>
+      <button class="rep-btn" id="pl-redo" onclick="plRedo()" title="Rifà il passo che hai appena annullato">↷</button>
+      <span class="sep"></span>
+      <button class="rep-btn" onclick="plZoom(-1)" aria-label="Riduci" title="Vista più ampia (vedi più mesi)">−</button>
+      <button class="rep-btn" onclick="plZoom(1)" aria-label="Ingrandisci" title="Vista più ravvicinata (vedi i singoli giorni)">＋</button>
+      <button class="rep-btn" onclick="plToday()" title="Porta il diagramma sulla data di oggi">Oggi</button>
+      <button class="rep-btn" onclick="plDens()" title="Altezza delle righe: compatta / media / ampia (più righe visibili con quella compatta)">↕ Righe</button>
+      <button class="rep-btn" id="pl-cols" onclick="plCols()" title="Mostra o nasconde le colonne con durata, inizio e fine">Tabella</button>
+      <button class="rep-btn" id="pl-crit" onclick="plCrit()" title="Evidenzia in rosso le attività che, se slittano, spostano la fine lavori">Critico</button>
+      <span class="sep"></span>
+      <select id="pl-sc" onchange="plScGo(this.value)" aria-label="Scenario" title="Scenario (versione del piano) in uso"></select>
+      <button class="rep-btn" onclick="plScNew(true)" title="Salva una copia del piano attuale, senza cambiare scenario">Salva versione</button>
+      <button class="rep-btn" onclick="plScNew(false)" title="Copia il piano in un nuovo scenario su cui lavorare">Nuovo scenario</button>
+      <button class="rep-btn" onclick="plScRen()" title="Cambia il nome dello scenario scelto">Rinomina</button>
+      <button class="rep-btn" onclick="plScDel()" title="Cancella lo scenario scelto (non si può annullare)">Elimina scenario</button>
+      <span style="font-size:12px;color:var(--label2)">Confronta con</span><select id="pl-rf" onchange="plRef(this.value)" aria-label="Confronta con"></select>
+      <span class="sep"></span>
+      <button class="rep-btn" id="pl-sob" onclick="plSide()" title="Mostra o nasconde il pannello con i dettagli dell’attività selezionata, la raccolta rapida e le impostazioni">☰ Dettagli</button>
+      <button class="rep-btn" id="pl-fb" onclick="plFull()" title="Il diagramma occupa tutto lo schermo. Esc per uscire">⤢ Schermo intero</button>
+    </div></div>
+    <div class="card pl-dg" style="padding:0">
       <div class="pl-hint" id="pl-phone" style="display:none;padding:8px 14px;background:rgba(255,149,0,.12)">📱 Su un telefono il Piano si legge ma è scomodo da modificare: funziona meglio da iPad o da Mac.</div>
       <div class="pl-info" id="pl-info"></div>
       <div id="pl-mkbar" style="border-bottom:.5px solid var(--sep)"></div>
       <div class="pl-hint" id="pl-empty" style="display:none;padding:14px">Il piano è vuoto. Aggiungi la prima attività con «＋ Attività», oppure parti da un modello di esempio. <button class="rep-btn" onclick="plTemplate()">Inserisci modello base</button></div>
       <div id="pl-box"><div class="pl-flex"><div id="pl-left"></div><div id="pl-gwrap"></div></div></div>
     </div>
+    <div id="pl-side">
     <div class="card"><details class="pl-det" id="pl-ibd" open><summary>Raccolta rapida (appunti al volo)</summary>
       <div class="pl-sm" style="margin:6px 0">Scrivi qui tutto quello che ti viene in mente, anche in disordine (una voce per riga). Poi <b>trascina</b> ogni voce sulla riga del piano (⠿ a sinistra): sul bordo alto/basso va prima/dopo quella riga, al centro ne diventa una sotto-attività. Oppure usa i pulsanti.</div>
       <textarea class="br-in" id="pl-ib-in" rows="2" placeholder="Scrivi e premi Invio (Maiusc+Invio per andare a capo)…" style="width:100%;box-sizing:border-box" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();plIbAdd();}"></textarea>
@@ -654,6 +678,7 @@ textarea.br-in{resize:vertical;min-height:44px}
       <div id="pl-sql2"></div>
       <div class="pl-in"><button class="rep-btn" onclick="plSqdAdd()">＋ Squadra</button></div>
     </details></div>
+    </div>
   </div>
 </div>
 <div class="pane" id="pane-calendario">
@@ -1332,6 +1357,7 @@ function showPane(name){
   const tp=['quindicinale','mensile'].includes(name)?'settimanale':name;
   if(['settimanale','quindicinale','mensile'].includes(name)){CTRL_LAST=name;if(typeof ctrlBar==='function')ctrlBar(name);}
   if(name==='rfi'&&typeof rfiShow==='function')rfiShow();
+  if(name!=='piano'&&typeof PLX!=='undefined'&&PLX.full)plFull();
   if(name==='piano'&&typeof plShow==='function'){plBind();plShow();}
   if(name==='presenze'&&typeof prRender==='function')prRender();
   if(name==='briefing'&&typeof brShow==='function')brShow();
@@ -4682,7 +4708,7 @@ function plMarkMap(set){
 // ── PIANO: interfaccia ───────────────────────────────────────────────────────
 // PR.pl[ck] = {id,n,u,cur,ref,set:{start,sat,off:[{a,b,n}]},sc:[{id,n,tasks:[...]}]}
 const PLX={sel:'',hl:'',undo:[],redo:[],cols:window.innerWidth>=900,crit:false,ps:16,focus:'',sch:null,rf:null,lw:0};
-const PL_ROWH=34,PL_HEAD=46,PL_ZOOM=[4,7,11,16,24,36];
+let PL_ROWH=30;const PL_HEAD=40,PL_ZOOM=[4,7,11,16,24,36],PL_DENS=[24,30,36];
 const plUid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const plCk=()=>prKey(gv('pl-cant'));
 const plSh=iso=>{if(!iso)return '—';const p=iso.split('-');return p[2]+'/'+p[1];};
@@ -5064,6 +5090,24 @@ function plGripUp(){
     plDo((P,T)=>{const it=(P.ib||[]).find(x=>x.id===R.id);if(!it)return;const nt=plMkTask('',it.n);plPlace(T,[nt],R.tid,R.zone);P.ib=P.ib.filter(x=>x.id!==R.id);PLX.sel=nt.id;});
   }
 }
+function plDens(){const i=PL_DENS.indexOf(PL_ROWH);PL_ROWH=PL_DENS[(i+1)%PL_DENS.length];try{localStorage.setItem('plRowH',PL_ROWH);}catch(e){}plRender(true);}
+try{const q=+localStorage.getItem('plRowH');if(PL_DENS.includes(q))PL_ROWH=q;}catch(e){}
+function plFit(){
+  const b=pe('pl-box');if(!b)return;
+  if(PLX.full){b.style.height='';return;}
+  const t=b.getBoundingClientRect().top;b.style.maxHeight='none';
+  b.style.height=Math.max(300,Math.round(innerHeight-Math.max(t,0)-12))+'px';
+}
+window.addEventListener('resize',()=>{try{plFit();}catch(e){}});
+function plFull(){
+  const on=!PLX.full;PLX.full=on;if(!on)PLX.so=false;
+  const pn=pe('pane-piano');pn.classList.toggle('pl-full',on);pn.classList.toggle('pl-so',!!PLX.so);
+  document.body.style.overflow=on?'hidden':'';
+  pe('pl-fb').textContent=on?'⤡ Esci':'⤢ Schermo intero';pe('pl-sob').classList.toggle('active',!!PLX.so);
+  plRender(true);
+}
+function plSide(){PLX.so=!PLX.so;pe('pane-piano').classList.toggle('pl-so',PLX.so);pe('pl-sob').classList.toggle('active',PLX.so);}
+function plDetails(){if(PLX.full&&!PLX.so)plSide();}
 function plCrit(){PLX.crit=!PLX.crit;plRender(true);}
 function plCols(){PLX.cols=!PLX.cols;plRender(true);}
 function plToday(){const b=pe('pl-box');if(!b||!PLX.x0)return;b.scrollLeft=Math.max(0,(plDn(prToday())-PLX.x0)*PLX.ps-b.clientWidth/2+PLX.lw);}
@@ -5102,23 +5146,23 @@ function plRender(keep){
   pe('pl-mkbar').innerHTML=plMkBarHtml(P);
   plSideLists(P,T);
   // tabella (sinistra)
-  const cols=PLX.cols,LW=cols?(18+26+250+50+112+58+16+(rf?46:0)):(window.innerWidth<700?188:318);PLX.lw=LW;
+  const cols=PLX.cols,LW=cols?(18+26+200+44+104+52+16+(rf?46:0)):(window.innerWidth<700?188:318);PLX.lw=LW;
   const left=pe('pl-left');left.style.width=LW+'px';
-  let h=`<div class="pl-lh" style="height:${PL_HEAD}px"><span style="width:18px"></span><span style="width:26px"></span><span style="flex:1;min-width:0">Attività</span>${cols?`<span class="pl-c" style="width:50px">Gg</span><span class="pl-c" style="width:112px">Inizio</span><span class="pl-c" style="width:58px">Fine</span>${rf?'<span class="pl-c" style="width:46px">Δ</span>':''}<span style="width:16px"></span>`:''}</div>`;
+  let h=`<div class="pl-lh" style="height:${PL_HEAD}px"><span style="width:18px"></span><span style="width:26px"></span><span style="flex:1;min-width:0">Attività</span>${cols?`<span class="pl-c" style="width:44px">Gg</span><span class="pl-c" style="width:104px">Inizio</span><span class="pl-c" style="width:52px">Fine</span>${rf?'<span class="pl-c" style="width:46px">Δ</span>':''}<span style="width:16px"></span>`:''}</div>`;
   rows.forEach(t=>{
     const r=sch.R.get(t.id),sum=!!r.sum,dep=plDepth(by,t),kids=(ix.kids.get(t.id)||[]).length;
     const stI=['○','◐','●'][t.st|0],stC=['var(--label3)','var(--orange)','var(--green)'][t.st|0];
     const rr=rf&&rf.R.get(t.id),dl=rr?plWd(cal,rr.ef,r.ef):null;
-    h+=`<div class="pl-r${t.id===PLX.sel?' sel':''}" data-id="${t.id}" style="height:${PL_ROWH}px;box-shadow:inset 4px 0 0 ${PL_COL[plInh(by,t,'c')]||'transparent'}" onclick="plSelect('${t.id}')">
+    h+=`<div class="pl-r${t.id===PLX.sel?' sel':''}" data-id="${t.id}" style="height:${PL_ROWH}px;box-shadow:inset 4px 0 0 ${PL_COL[plInh(by,t,'c')]||'transparent'}" onclick="plSelect('${t.id}')" ondblclick="plDetails()">
       <span class="pl-gr pl-tch" style="width:18px" title="Trascina per spostare la riga (anche dentro o fuori da un’altra attività)" onpointerdown="plGripDown(event,'row','${t.id}')" onclick="event.stopPropagation()">⠿</span>
       <span class="pl-stb" style="width:26px;color:${stC}" onclick="event.stopPropagation();plCycleSt('${t.id}')" title="Stato: da fare / in corso / fatta">${stI}</span>
       <span style="flex:1;min-width:0;display:flex;align-items:center;padding-left:${dep*14}px">
         <span class="pl-tg" onclick="event.stopPropagation();${kids?`plToggle('${t.id}')`:''}">${kids?(t.x?'▸':'▾'):''}</span>
         <input class="pl-n${sum?' sum':''}" id="pl-n-${t.id}" value="${esc(t.n)}" onchange="plSet('${t.id}','n',this.value)" onclick="event.stopPropagation()" onfocus="plSelSoft('${t.id}')" onkeydown="plNameKey(event,'${t.id}')">${t.as?`<span class="pl-as" title="Assegnata a ${esc(t.as)}">${esc(t.as.slice(0,6))}</span>`:''}${PLX.sq.has(t.id)?'<span title="Stessa squadra in altre attività nello stesso periodo" style="color:var(--orange);font-size:12px">⚠</span>':''}
       </span>
-      ${cols?`<span class="pl-c" style="width:50px">${sum?`<span class="pl-ro">${plWd(cal,r.es-1,r.ef)}</span>`:`<input type="number" min="0" max="2000" value="${t.d|0}" onclick="event.stopPropagation()" onchange="plSet('${t.id}','d',this.value)">`}</span>
-      <span class="pl-c" style="width:112px">${sum?`<span class="pl-ro">${plLg(plIso(r.es))}</span>`:`<input type="date" value="${plIso(r.es)}" onclick="event.stopPropagation()" onchange="plSetStart('${t.id}',this.value)">`}</span>
-      <span class="pl-c pl-ro" style="width:58px;${r.late?'color:var(--red);font-weight:700':''}">${plSh(plIso(r.ef))}</span>
+      ${cols?`<span class="pl-c" style="width:44px">${sum?`<span class="pl-ro">${plWd(cal,r.es-1,r.ef)}</span>`:`<input type="number" min="0" max="2000" value="${t.d|0}" onclick="event.stopPropagation()" onchange="plSet('${t.id}','d',this.value)">`}</span>
+      <span class="pl-c" style="width:104px">${sum?`<span class="pl-ro">${plLg(plIso(r.es))}</span>`:`<input type="date" value="${plIso(r.es)}" onclick="event.stopPropagation()" onchange="plSetStart('${t.id}',this.value)">`}</span>
+      <span class="pl-c pl-ro" style="width:52px;${r.late?'color:var(--red);font-weight:700':''}">${plSh(plIso(r.ef))}</span>
       ${rf?`<span class="pl-c pl-ro" style="width:46px;${dl>0?'color:var(--red)':dl<0?'color:var(--green)':''}">${dl===null?'':(dl>0?'+':'')+dl}</span>`:''}
       <span class="pl-pr" style="width:16px" title="Priorità"><i style="background:${['','var(--red)','var(--orange)','var(--label3)'][t.pr|0]||'var(--orange)'}"></i></span>`:''}
     </div>`;
@@ -5128,6 +5172,8 @@ function plRender(keep){
   plEditor(sch,P,T,ix);
   pe('pl-cols').textContent=cols?'Tabella ridotta':'Tabella completa';
   pe('pl-crit').classList.toggle('active',PLX.crit);
+  pe('pl-cn').textContent=gv('pl-cant').trim();
+  plFit();
   if(box){box.scrollLeft=sl;box.scrollTop=st;}
   if(PLX.focus){const f=pe('pl-n-'+PLX.focus);PLX.focus='';if(f){f.focus();f.select();}}
 }
@@ -5163,8 +5209,8 @@ function plGantt(sch,rf,rows,ix,P){
     if(SEL&&d>=SEL[0]&&d<=SEL[1]){body+=`<rect x="${xx}" y="0" width="${ps}" height="${BH}" fill="rgba(0,122,255,.16)"/>`;hd+=`<rect x="${xx}" y="0" width="${ps}" height="${PL_HEAD}" fill="rgba(0,122,255,.22)"/>`;}
     if(dt.getUTCDay()===1)body+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${BH}" stroke="rgba(120,120,128,.14)"/>`;
     if(dm!==m0){m0=dm;hd+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${PL_HEAD}" stroke="rgba(120,120,128,.35)"/><text x="${xx+4}" y="14" font-size="11" font-weight="700" fill="var(--label)">${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][dm]} ${dt.getUTCFullYear()}</text>`;}
-    if(ps>=14)hd+=`<text x="${xx+ps/2}" y="36" font-size="10" text-anchor="middle" fill="${wk?'var(--label2)':'var(--label3)'}">${dd}</text>`;
-    else if(ps>=7&&dt.getUTCDay()===1)hd+=`<text x="${xx+2}" y="36" font-size="10" fill="var(--label2)">${dd}</text>`;
+    if(ps>=14)hd+=`<text x="${xx+ps/2}" y="33" font-size="10" text-anchor="middle" fill="${wk?'var(--label2)':'var(--label3)'}">${dd}</text>`;
+    else if(ps>=7&&dt.getUTCDay()===1)hd+=`<text x="${xx+2}" y="33" font-size="10" fill="var(--label2)">${dd}</text>`;
   }
   hd+=`<line x1="0" y1="${PL_HEAD-.5}" x2="${W}" y2="${PL_HEAD-.5}" stroke="var(--sep)"/>`;
   for(let d=lo;d<=hi;d++)hd+=`<rect data-role="dh" data-d="${d}" x="${x(d)}" y="14" width="${ps}" height="${PL_HEAD-14}" fill="transparent" style="cursor:pointer"/>`;
@@ -5275,6 +5321,7 @@ let PLD=null;
 function plSvgPt(ev){const s=pe('pl-svg').getBoundingClientRect();return {x:ev.clientX-s.left,y:ev.clientY-s.top};}
 function plBind(){
   const g=pe('pl-gwrap');if(!g||g._b)return;g._b=1;
+  g.addEventListener('dblclick',ev=>{if(ev.target.closest('[data-role=bar],[data-role=rs]'))plDetails();});
   g.addEventListener('click',ev=>{
     const el=ev.target.closest('[data-role="dh"]');if(!el)return;
     const d=+el.dataset.d,m=PLX.mk;
@@ -5341,7 +5388,9 @@ document.addEventListener('keydown',ev=>{
   const pane=pe('pane-piano');if(!pane||!pane.classList.contains('active'))return;
   const tag=(ev.target.tagName||'').toLowerCase();
   if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'&&tag!=='textarea'&&!(tag==='input'&&ev.target.type==='text')){ev.preventDefault();ev.shiftKey?plRedo():plUndo();return;}
+  if(ev.key==='Escape'){const h=pe('pl-help');if(h&&h.style.display!=='none'){ev.preventDefault();plHelp();return;}}
   if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(ev.key==='Escape'&&PLX.full){ev.preventDefault();plFull();return;}
   if(ev.key==='Delete'&&PLX.sel){ev.preventDefault();plStruct('del');}
 });
 function plInit(){plBind();}
