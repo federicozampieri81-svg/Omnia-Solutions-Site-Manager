@@ -547,6 +547,7 @@ textarea.br-in{resize:vertical;min-height:44px}
   <div class="card"><div class="form-row"><div class="form-lbl">Cantiere</div><input class="form-inp" id="pl-cant" list="dl-cantieri" placeholder="Nome / indirizzo" autocomplete="off" onchange="plCtx()"></div></div>
   <div class="pr-alert warn" id="pl-msg">Inserisci il nome del cantiere: ogni cantiere ha il suo piano.</div>
   <div id="pl-main" style="display:none">
+    <div class="pr-alert warn" id="pl-drv" style="display:none;margin:0 0 10px"></div>
     <div class="card" id="pl-help" style="display:none;padding:14px 16px"><div class="pl-gd">
       <h3>Come funziona il Piano</h3>
       <p>Il Piano è la tua lavagna per organizzare la commessa. Scrivi le cose da fare, dici <b>quanto durano</b> e <b>in che ordine</b> vanno fatte: l’app calcola da sola le date e disegna le barre (il «diagramma di Gantt»). Se qualcosa cambia, correggi un dato e tutte le date si aggiornano. Salta domeniche, festività e giorni di chiusura.</p>
@@ -1864,6 +1865,16 @@ function svRender(){
   const [st,txt,tip]=svState();
   el.className='sv-pill '+st;el.title=tip;el.setAttribute('aria-label',tip);
   el.querySelector('span').textContent=txt;
+  if(typeof plDrvBanner==='function')plDrvBanner();
+}
+// avviso nella scheda Piano quando il salvataggio su Drive non e' a posto
+function plDrvBanner(){
+  const el=document.getElementById('pl-drv');if(!el)return;
+  const [st,,tip]=svState();
+  if(st!=='error'){el.style.display='none';return;}
+  const off=typeof gAccessToken!=='undefined'&&!gAccessToken;
+  el.innerHTML='<b>⚠ '+(off?'Il piano è salvato solo su questo dispositivo.':'Il piano non è ancora al sicuro su Drive.')+'</b> '+esc(off?'Collega Google Drive per averne una copia al sicuro: se cancelli i dati del browser o cambi dispositivo il lavoro si perde.':tip)+' <span class="pill" style="margin-left:6px" onclick="svTap()">'+(off?'Collega Drive':'Riprova')+'</span>';
+  el.style.display='block';
 }
 function svTap(){
   const [st,,tip]=svState();toast(tip);
@@ -3193,7 +3204,7 @@ async function drLoadFile(i){
 function drKeep(){DR.pending=false;DR.ready=true;DR.ph={};((DR.man&&DR.man.photos)||[]).forEach(x=>{if(x.fid)DR.ph[x.id]=x.fid;});drStatus();drTouch();}
 // Avvisa prima di chiudere la finestra se ci sono modifiche non ancora salvate né su Drive né in un file
 window.addEventListener('beforeunload',e=>{
-  const has=PR.records.length||PR.imprese.length;
+  const has=PR.records.length||PR.imprese.length||Object.keys(PR.pl||{}).length;
   if(has&&prBk.ver!==prBk.driveVer&&prBk.ver!==prBk.fileVer){e.preventDefault();e.returnValue='';return '';}
 });
 
